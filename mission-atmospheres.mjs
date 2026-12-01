@@ -17,7 +17,7 @@ export const CHUTE_RULE = Object.freeze({inflationTime:2,damagePressure:3000,fai
 export const ENVIRONMENT_EVIDENCE={
  Earth:{pressurePa:101325,tempK:288,gas:"N2/O2",entryKm:120,source:"https://atmos.nmsu.edu/education_and_outreach/encyclopedia/atmospheric_parameters.htm"},
  Mars:{pressurePa:636,tempK:214,gas:"CO2",entryKm:120,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"},
- Titan:{pressurePa:146000,tempK:94,gas:"N2/methane",entryKm:800,source:"https://tfaws.nasa.gov/wp-content/uploads/TFAWS23-AT-15-Presentation.pdf"},
+ Titan:{pressurePa:146700,tempK:93.65,gas:"N2/methane",entryKm:800,source:"https://tfaws.nasa.gov/wp-content/uploads/TFAWS23-AT-15-Presentation.pdf"},
  Venus:{pressurePa:9200000,tempK:737,gas:"CO2",entryKm:130,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"},
  "TRAPPIST-1 d":{pressurePa:null,tempK:null,gas:"Unknown; thin secondary atmosphere, cloudy atmosphere or airless surface remain possible",source:"https://science.nasa.gov/missions/webb/webb-narrows-atmospheric-possibilities-for-earth-sized-exoplanet-trappist-1-d/"}
 };
@@ -42,12 +42,12 @@ export function localAtmosphere(atmosphere,g,y,vx,vy){
 export const REFERENCE_PROFILES=Object.freeze({
  Earth:{pressurePa:101325,tempK:288.15,molarMass:.0289644,kind:"standard atmosphere",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"},
  Mars:{pressurePa:636,tempK:214,molarMass:.04349,kind:"published mean reference; site and season vary",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html?level=1"},
- Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,kind:"Huygens landing-site pressure and temperature; approximate gas mixture",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
+ Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,densityReference:5.43,kind:"Huygens pressure and temperature; NASA near-surface engineering density; effective exponential scale height",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
  Venus:{pressurePa:9200000,tempK:737,molarMass:.04345,kind:"rounded planetary reference; ideal-gas approximation at high pressure",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"}
 });
 export function referenceProfile(world,g){
  const r=REFERENCE_PROFILES[world];if(!r)return null;
- return {...r,...isothermalScenario(r.pressurePa,r.tempK,r.molarMass,g,r.kind),source:r.source};
+ const p={...r,...isothermalScenario(r.pressurePa,r.tempK,r.molarMass,g,r.kind),source:r.source};if(r.densityReference){p.rho0=r.densityReference;p.scaleHeight=r.pressurePa/(p.rho0*g);}return p;
 }
 export function atmosphereOptions(world,g){
  if(REFERENCE_PROFILES[world])return {preset:referenceProfile(world,g)};
