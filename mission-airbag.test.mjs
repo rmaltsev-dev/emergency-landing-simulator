@@ -1,0 +1,13 @@
+import {assessAirbag} from "./mission-airbag.mjs";
+const bagCheck=(ok,msg)=>{if(!ok)throw Error(msg)};
+const bagRun=(v=3,p=0,f=1)=>assessAirbag({mass:4260,g:1.62,verticalSpeed:v,ambientPa:p,bagInflation:f});
+const b=bagRun(),dense=bagRun(3,146700),late=bagRun(3,0,0),hard=bagRun(100),partialBag=bagRun(3,0,.1);
+bagCheck(!b.failed,"gentle contact");
+bagCheck(Math.abs(b.gasWork-4260*1.62*b.compression-b.verticalEnergy)<1e-5,"compression energy");
+bagCheck(dense.compression<b.compression,"ambient pressure effect");
+bagCheck(late.failed&&late.reboundSpeed===null,"uninflated");
+bagCheck(hard.failed&&hard.residualEnergy>0,"hard contact");
+bagCheck(partialBag.failed,"partial capacity");
+bagCheck(Math.abs(b.reboundEnergy+b.dissipatedEnergy-b.verticalEnergy)<1e-8,"restitution energy");
+bagCheck(b.peakForce<=b.forceLimit+1e-6,"force cap");
+console.log({airbagChecks:8,vacuum:b,denseCompression:dense.compression});
