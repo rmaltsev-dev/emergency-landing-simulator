@@ -8,8 +8,7 @@ export const WORLDS = [
     "radiusEarth": 0.187,
     "surface": "solid",
     "atmosphere": "vacuum approximation",
-    "g": 0.6171752123309218,
-    "priority": false
+    "g": 0.6171752123309218
   },
   {
     "name": "Moon",
@@ -17,8 +16,7 @@ export const WORLDS = [
     "radiusEarth": 0.2727,
     "surface": "solid",
     "atmosphere": "vacuum",
-    "g": 1.6225714980738999,
-    "priority": true
+    "g": 1.6225714980738999
   },
   {
     "name": "Mercury",
@@ -26,8 +24,7 @@ export const WORLDS = [
     "radiusEarth": 0.383,
     "surface": "solid",
     "atmosphere": "vacuum",
-    "g": 3.6982527660560773,
-    "priority": false
+    "g": 3.6982527660560773
   },
   {
     "name": "Mars",
@@ -35,8 +32,7 @@ export const WORLDS = [
     "radiusEarth": 0.532,
     "surface": "solid",
     "atmosphere": "thin atmosphere",
-    "g": 3.708766747696308,
-    "priority": true
+    "g": 3.708766747696308
   },
   {
     "name": "Venus",
@@ -44,8 +40,7 @@ export const WORLDS = [
     "radiusEarth": 0.949,
     "surface": "solid",
     "atmosphere": "dense atmosphere",
-    "g": 8.877571754861476,
-    "priority": false
+    "g": 8.877571754861476
   },
   {
     "name": "Titan",
@@ -53,8 +48,7 @@ export const WORLDS = [
     "radiusEarth": 0.404,
     "surface": "solid",
     "atmosphere": "dense atmosphere",
-    "g": 1.352349034408391,
-    "priority": true
+    "g": 1.352349034408391
   },
   {
     "name": "Io",
@@ -62,8 +56,7 @@ export const WORLDS = [
     "radiusEarth": 0.286,
     "surface": "solid",
     "atmosphere": "vacuum approximation",
-    "g": 1.7989877255611526,
-    "priority": false
+    "g": 1.7989877255611526
   },
   {
     "name": "Europa",
@@ -71,8 +64,7 @@ export const WORLDS = [
     "radiusEarth": 0.245,
     "surface": "solid",
     "atmosphere": "vacuum approximation",
-    "g": 1.3139925031236988,
-    "priority": true
+    "g": 1.3139925031236988
   },
   {
     "name": "Ganymede",
@@ -80,8 +72,7 @@ export const WORLDS = [
     "radiusEarth": 0.413,
     "surface": "solid",
     "atmosphere": "vacuum approximation",
-    "g": 1.4263318656965804,
-    "priority": false
+    "g": 1.4263318656965804
   },
   {
     "name": "Jupiter",
@@ -89,8 +80,7 @@ export const WORLDS = [
     "radiusEarth": 11.21,
     "surface": "none",
     "atmosphere": "atmospheric reference",
-    "g": 24.80913801157212,
-    "priority": false
+    "g": 24.80913801157212
   },
   {
     "name": "Neptune",
@@ -98,8 +88,7 @@ export const WORLDS = [
     "radiusEarth": 3.88,
     "surface": "none",
     "atmosphere": "atmospheric reference",
-    "g": 11.14298809650335,
-    "priority": false
+    "g": 11.14298809650335
   },
   {
     "name": "TRAPPIST-1 h",
@@ -107,8 +96,7 @@ export const WORLDS = [
     "radiusEarth": 0.755,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 5.610385509407482,
-    "priority": false
+    "g": 5.610385509407482
   },
   {
     "name": "TRAPPIST-1 d",
@@ -116,8 +104,7 @@ export const WORLDS = [
     "radiusEarth": 0.788,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 6.129828132649643,
-    "priority": true
+    "g": 6.129828132649643
   },
   {
     "name": "TRAPPIST-1 e",
@@ -125,8 +112,7 @@ export const WORLDS = [
     "radiusEarth": 0.92,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 8.020463137996218,
-    "priority": false
+    "g": 8.020463137996218
   },
   {
     "name": "TRAPPIST-1 f",
@@ -134,8 +120,7 @@ export const WORLDS = [
     "radiusEarth": 1.045,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 9.333659943682608,
-    "priority": false
+    "g": 9.333659943682608
   },
   {
     "name": "TRAPPIST-1 g",
@@ -143,8 +128,7 @@ export const WORLDS = [
     "radiusEarth": 1.129,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 10.16679206145103,
-    "priority": false
+    "g": 10.16679206145103
   },
   {
     "name": "TRAPPIST-1 c",
@@ -152,8 +136,7 @@ export const WORLDS = [
     "radiusEarth": 1.097,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 10.662609304068694,
-    "priority": false
+    "g": 10.662609304068694
   },
   {
     "name": "TRAPPIST-1 b",
@@ -161,8 +144,7 @@ export const WORLDS = [
     "radiusEarth": 1.116,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 10.822493929934094,
-    "priority": false
+    "g": 10.822493929934094
   },
   {
     "name": "Kepler-10 b",
@@ -170,8 +152,7 @@ export const WORLDS = [
     "radiusEarth": 1.47,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 14.708871303623495,
-    "priority": false
+    "g": 14.708871303623495
   },
   {
     "name": "LHS 1140 b",
@@ -179,8 +160,7 @@ export const WORLDS = [
     "radiusEarth": 1.73,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 18.355441210865713,
-    "priority": false
+    "g": 18.355441210865713
   },
   {
     "name": "55 Cancri e",
@@ -188,8 +168,7 @@ export const WORLDS = [
     "radiusEarth": 1.875,
     "surface": "hypothetical",
     "atmosphere": "unknown",
-    "g": 22.295296,
-    "priority": false
+    "g": 22.295296
   },
   {
     "name": "GJ 1214 b",
@@ -197,8 +176,7 @@ export const WORLDS = [
     "radiusEarth": 2.73,
     "surface": "unconfirmed",
     "atmosphere": "atmosphere-bearing",
-    "g": 11.069798333534598,
-    "priority": false
+    "g": 11.069798333534598
   },
   {
     "name": "K2-18 b",
@@ -206,8 +184,7 @@ export const WORLDS = [
     "radiusEarth": 2.37,
     "surface": "unconfirmed",
     "atmosphere": "atmosphere-bearing",
-    "g": 15.578913635635315,
-    "priority": false
+    "g": 15.578913635635315
   }
 ];
 export const EARTH = {name:"Earth",massEarth:1,radiusEarth:1,g:9.81,surface:"solid",atmosphere:"atmosphere-bearing"};
