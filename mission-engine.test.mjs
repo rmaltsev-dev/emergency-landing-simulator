@@ -69,3 +69,17 @@ near(impact.averageGroundSupportForce,impact.finalMass*(impact.netDecel+1.62),1e
 near(impact.verticalImpulse,impact.finalMass*impact.verticalSpeed,1e-6);
 near(impact.verticalStoppingTime,2*.6/impact.verticalSpeed,1e-9);
 console.log({crewChecks:5,earthOpeningG:earth.peakOpeningG,earthImpactG:earth.averageCrewG,titanFailure:titanEarly.events,titanImpactG:titanEarly.averageCrewG});
+
+import {assessImpact} from "./mission-impact.mjs";
+const legOk=assessImpact({packageId:"A",mass:4180,g:1.62,verticalSpeed:2,horizontalSpeed:0});
+assert(!legOk.failed&&legOk.residualSpeed===0,"Leg low energy");
+const legFail=assessImpact({packageId:"A",mass:4180,g:1.62,verticalSpeed:30,horizontalSpeed:0});
+assert(legFail.failed&&legFail.residualSpeed>0&&legFail.postBottomingLoad===null,"Leg capacity");
+const bagLate=simulate({packageId:"C",g:1.62,airbagAt:0});
+assert(bagLate.hardware.failed&&bagLate.bagInflation===0,"Late airbag");
+const bagEarly=simulate({packageId:"C",g:1.62,airbagAt:1000});
+assert(bagEarly.bagInflation===1,"Early airbag");
+const crushFail=assessImpact({packageId:"D",mass:4220,g:3.71,verticalSpeed:20,horizontalSpeed:0});
+assert(crushFail.failed&&crushFail.residualEnergy>0,"Crush capacity");
+assert(assessImpact({packageId:"B",mass:4420,g:3.71,verticalSpeed:2,horizontalSpeed:0})===null,"No invented B stroke");
+console.log({hardwareChecks:6,legFail,bagLate:bagLate.hardware,crushFail});
