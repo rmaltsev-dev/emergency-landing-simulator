@@ -10,5 +10,5 @@ export const HYPOTHETICAL = {
  thin:{rho0:.02,scaleHeight:11000,label:"Hypothetical thin atmosphere (not observed)"},
  dense:{rho0:1.225,scaleHeight:8500,label:"Hypothetical dense atmosphere (not observed)"}
 };
-export const CHUTE_RULE = Object.freeze({maxSpeed:100,maxDynamicPressure:1500,area:200});
-// Fictional classroom deployment envelope, not a certified parachute rating.
+export const CHUTE_RULE = Object.freeze({inflationTime:2,damagePressure:3000,failurePressure:6000,damageForce:250000,failureForce:500000,area:200});
+// Fictional classroom canopy strength and inflation parameters, not a certified parachute rating.
