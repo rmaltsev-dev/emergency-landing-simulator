@@ -61,3 +61,11 @@ assert(wind.integrity===0,"High relative wind tears canopy");
 const noAir=simulate({packageId:"F",g:1.62});
 assert(!noAir.deployment,"No parachute in vacuum");
 console.log({chuteChecks:6,earth:earth.chuteState,titanEarly:titanEarly.chuteState,titanLate:titanLate.chuteState,wind:wind.chuteState});
+
+assert(earth.peakOpeningG>0&&earth.peakOpeningG<=earth.peakFlightG+1e-9,"Opening load captured");
+assert(titanEarly.events.some(e=>e.type==="canopy failure"&&Number.isFinite(e.crewGBefore)&&Number.isFinite(e.crewLoadChangeG)),"Failure load captured");
+const impact=simulate({packageId:"A",g:1.62});
+near(impact.averageGroundSupportForce,impact.finalMass*(impact.netDecel+1.62),1e-6);
+near(impact.verticalImpulse,impact.finalMass*impact.verticalSpeed,1e-6);
+near(impact.verticalStoppingTime,2*.6/impact.verticalSpeed,1e-9);
+console.log({crewChecks:5,earthOpeningG:earth.peakOpeningG,earthImpactG:earth.averageCrewG,titanFailure:titanEarly.events,titanImpactG:titanEarly.averageCrewG});
