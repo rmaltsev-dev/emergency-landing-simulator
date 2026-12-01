@@ -12,11 +12,11 @@ export const PACKAGES = Object.freeze({
 });
 const finite=(n)=>typeof n==="number"&&Number.isFinite(n);
 function requireValue(ok,message){if(!ok)throw new Error(message)}
-export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],dt=0.02,maxTime=180}){
+export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],dt=0.02,maxTime=1200}){
  const p=PACKAGES[packageId];
  requireValue(p,"Unknown landing package");
  requireValue(finite(g)&&g>0,"Positive local gravity required");
- requireValue(finite(dt)&&dt>0&&dt<=0.05&&finite(maxTime)&&maxTime>0&&maxTime<=600,"Invalid integration settings");
+ requireValue(finite(dt)&&dt>0&&dt<=0.05&&finite(maxTime)&&maxTime>0&&maxTime<=1800,"Invalid integration settings");
  if(surface!=="solid"&&surface!=="hypothetical")return {status:"alternative mission required",packageId,surface};
  if(atmosphere){
   requireValue(finite(atmosphere.rho0)&&atmosphere.rho0>=0&&finite(atmosphere.scaleHeight)&&atmosphere.scaleHeight>0,"Invalid atmospheric assumptions");
