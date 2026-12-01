@@ -1,0 +1,15 @@
+import {lowerCrane} from "./mission-crane.mjs";
+import {BASE,simulate} from "./mission-engine.mjs";
+const craneCheck=(ok,msg)=>{if(!ok)throw Error(msg)};
+const craneRun=(g=1.62,fuel=300,extra={})=>lowerCrane({g,fuel,altitude:10,vx:0,vy:0,base:BASE,...extra});
+const lunar=craneRun(),mars=craneRun(3.71),high=craneRun(15),low=craneRun(1.62,1),fast=craneRun(1.62,300,{vx:2}),wind=craneRun(1.62,300,{windX:2});
+craneCheck(lunar.cleared&&lunar.released&&lunar.payloadAltitude===0,"lunar release");
+craneCheck(mars.usedFuel>lunar.usedFuel,"gravity fuel");
+craneCheck(high.status.includes("thrust")||high.status.includes("tension"),"high gravity");
+craneCheck(low.status.includes("fuel"),"fuel shortage");
+craneCheck(fast.status.includes("capture"),"approach gate");
+craneCheck(wind.status.includes("wind"),"wind unresolved");
+craneCheck(lunar.peakTension<=50000&&lunar.peakThrust<=50000,"limits");
+craneCheck(Math.abs(lunar.history.filter(p=>p.phase==="lowering").at(-1).vy)<1e-8,"zero release speed");
+craneCheck(simulate({packageId:"E",g:1.62}).status.includes("capture not achieved"),"unbraked approach");
+console.log({craneChecks:9,lunar:{fuel:lunar.usedFuel,t:lunar.t,tension:lunar.peakTension,thrust:lunar.peakThrust,x:lunar.stageX},mars:{fuel:mars.usedFuel,t:mars.t}});
