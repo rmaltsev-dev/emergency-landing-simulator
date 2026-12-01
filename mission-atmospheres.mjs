@@ -89,12 +89,26 @@ export function researchScenario(world,mode,g){
  const cases={
  "TRAPPIST-1 b":[[100,490,.032],[800,490,.032]],
  "TRAPPIST-1 c":[[100,369,.032],[10000,369,.032]],
- "TRAPPIST-1 e":[[1000,250,.028],[75000,280,.028]],
+ "TRAPPIST-1 e":[[1000,250,.044],[75000,280,.028]],
  "TRAPPIST-1 f":[[100,220,.044],[50000,250,.044]],
  "TRAPPIST-1 g":[[100,200,.044],[50000,240,.044]],
  "TRAPPIST-1 h":[[100,175,.044],[10000,200,.044]]
  };
+ const extra={
+ "Kepler-10 b":{cases:[[10,1800,.044],[80,2500,.044]],source:"https://doi.org/10.1088/2041-8205/741/2/l30",note:"Rock-vapor sensitivity, representative SiO molar mass; pressure below 100 Pa in published lava-ocean model; local gas temperature assumed."},
+ "55 Cancri e":{cases:[[1000,1800,.028],[100000,2000,.044]],source:"https://doi.org/10.1038/s41586-024-07432-x",note:"CO/CO2 sensitivity; pressures and local gas temperatures assumed, not retrieved; solid surface hypothetical."},
+ "LHS 1140 b":{cases:[[100000,250,.028],[500000,280,.044]],source:"https://doi.org/10.3847/2041-8213/ad5afa",note:"N2 and CO2 sensitivity cases; 1 and 5 bar classroom scenarios, local gas temperatures assumed; ice or solid landing site hypothetical."}
+ };
+ const x=extra[world];if(x){const [p,t,m]=x.cases[mode==="thin"?0:1];return {...isothermalScenario(p,t,m,g,x.note),source:x.source};}
  const c=cases[world];if(!c)return null;
  const [p,t,m]=c[mode==="thin"?0:1];
  return {...isothermalScenario(p,t,m,g,"Research-informed sensitivity case; pressure, gas and local temperature assumed independently, not an exact published climate solution"),source:STUDY};
+}
+
+// Compatibility note does not claim observed surface conditions.
+export function missionFeasibility(world){
+ if(world.surface==="none")return {kind:"alternative",reason:"No conventional solid landing surface.",next:"Propose atmospheric recovery or rendezvous above a defined pressure level; this simulator does not model that trajectory."};
+ if(world.surface==="unconfirmed")return {kind:"alternative",reason:"No confirmed accessible solid surface.",next:"Propose atmospheric recovery or orbital rendezvous; state the unknown depth and pressure of any interface."};
+ if(world.surface==="hypothetical")return {kind:"conditional",reason:"Solid landing site and local environmental conditions are assumptions.",next:"Justify the assumed site and compare at least two environmental cases."};
+ return {kind:"surface",reason:"Solid surface exists; local terrain not resolved.",next:"Evaluate the landing package."};
 }
