@@ -30,8 +30,8 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],d
   requireValue(!i||b.start>=commands[i-1].start+commands[i-1].duration,"Overlapping burns are not allowed");
  }
  const dry=BASE.dry+p.mass;
- let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false;
- const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel});
+ let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90;
+ const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,chute,thrust:displayThrust,angle:displayAngle});
  sample();
  const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
  while(t<maxTime-1e-9&&y>0&&y<20000){
@@ -39,6 +39,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],d
   for(const edge of boundaries)if(edge>t+1e-9){h=Math.min(h,edge-t);break}
   const b=commands.find(b=>t+1e-9>=b.start&&t+1e-9<b.start+b.duration);
   let thrust=b&&fuel>1e-9?BASE.thrust*b.throttle:0;
+  displayThrust=thrust;displayAngle=b?.angle??90;
   const rate=thrust/(BASE.isp*BASE.g0);
   if(rate>0)h=Math.min(h,fuel/rate);
   const mass=dry+fuel-rate*h/2;
