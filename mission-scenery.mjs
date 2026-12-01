@@ -38,6 +38,6 @@ export function drawLander(ctx,x,y,packageId,point){
  if(packageId==="D"||packageId==="F"){ctx.fillStyle="#b58b50";ctx.fillRect(-13,8,26,5)}
  ctx.fillStyle="#d7dce0";ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-10,-10);ctx.lineTo(-5,-15);ctx.lineTo(5,-15);ctx.lineTo(10,-10);ctx.lineTo(13,8);ctx.closePath();ctx.fill();ctx.fillStyle="#284b62";ctx.fillRect(-6,-8,12,6);
  if(point?.chute){ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-28,-45);ctx.moveTo(8,-12);ctx.lineTo(28,-45);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.arc(0,-45,28,Math.PI,2*Math.PI);ctx.closePath();ctx.fill()}
- if(point?.thrust>0){ctx.rotate((point.angle-90)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
+ if(point?.thrust>0){ctx.rotate((90-point.angle)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
  ctx.restore();
 }
