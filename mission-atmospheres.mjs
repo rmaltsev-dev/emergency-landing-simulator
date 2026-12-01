@@ -54,3 +54,47 @@ export function atmosphereOptions(world,g){
  if(world==="TRAPPIST-1 d")return {thin:trappistDScenario("thin",g),dense:trappistDScenario("dense",g)};
  return {};
 }
+
+const RARE_SOURCE="https://assets.cambridge.org/97805218/44123/excerpt/9780521844123_excerpt.pdf";
+const STUDY="https://doi.org/10.3847/PSJ/ae6cef";
+const WEBB="https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/";
+const BC="https://www.nature.com/articles/s41550-026-02806-9";
+Object.assign(ENVIRONMENT_EVIDENCE,{
+ Pluto:{pressurePa:1,tempK:null,gas:"Nitrogen-dominated; 2015 pressure reference; seasonal variation. Vacuum approximation neglects small drag.",source:"https://science.nasa.gov/blogs/new-horizons/2015/11/13/radio-signals-from-earth-probe-plutos-atmosphere/"},
+ Moon:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; no conventional parachute braking.",source:RARE_SOURCE},
+ Mercury:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; extreme surface temperature variation.",source:RARE_SOURCE},
+ Io:{pressurePa:null,tempK:null,gas:"Tenuous variable sulfur dioxide atmosphere; vacuum drag approximation.",source:"https://science.nasa.gov/jupiter/moons/io/"},
+ Europa:{pressurePa:1e-7,tempK:null,gas:"Tenuous oxygen exosphere; icy surface.",source:RARE_SOURCE},
+ Ganymede:{pressurePa:1e-7,tempK:null,gas:"Tenuous oxygen exosphere; icy surface.",source:RARE_SOURCE},
+ Jupiter:{pressurePa:null,referencePressurePa:100000,tempK:165,density:0.16,windMax:150,gas:"Hydrogen and helium; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"},
+ Neptune:{pressurePa:null,referencePressurePa:100000,tempK:72,density:0.45,windMax:580,gas:"Hydrogen, helium, methane; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"},
+ "TRAPPIST-1 b":{pressurePa:null,tempK:null,brightnessTempK:490,gas:"Bare rock favored; thin oxygen atmosphere possible in models; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
+ "TRAPPIST-1 c":{pressurePa:null,tempK:null,brightnessTempK:369,gas:"Airless or thin oxygen-rich atmosphere; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
+ "TRAPPIST-1 d":{...ENVIRONMENT_EVIDENCE["TRAPPIST-1 d"],equilibriumTempK:286,scenarioSource:STUDY},
+ "TRAPPIST-1 e":{pressurePa:null,tempK:null,gas:"Atmosphere unconfirmed; thick hydrogen or CO2-dominated atmospheres disfavored by observations.",source:"https://science.nasa.gov/missions/webb/nasa-webb-looks-at-earth-sized-habitable-zone-exoplanet-trappist-1-e/",scenarioSource:STUDY},
+ "TRAPPIST-1 f":{pressurePa:null,tempK:null,equilibriumTempK:217.7,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 g":{pressurePa:null,tempK:null,equilibriumTempK:197.3,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 h":{pressurePa:null,tempK:null,equilibriumTempK:171.7,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "Kepler-10 b":{pressurePa:null,tempK:null,gas:"Highly irradiated rocky planet; atmospheric profile not established in this database.",source:"https://exoplanet.ipac.caltech.edu/overview/Kepler-10%20b"},
+ "LHS 1140 b":{pressurePa:null,tempK:null,gas:"Water-rich interpretation supported; hydrogen-rich atmosphere disfavored; solid landing site unconfirmed.",source:"https://authors.library.caltech.edu/records/w3vt2-5bb83"},
+ "55 Cancri e":{pressurePa:null,tempK:null,brightnessTempK:1813,gas:"Possible CO or CO2 atmosphere; probable magma ocean; solid landing conditions unconfirmed.",source:"https://www.jpl.nasa.gov/news/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"},
+ "GJ 1214 b":{pressurePa:null,tempK:null,brightnessTempK:553,gas:"Reflective high-metallicity atmosphere; cloud/haze; no confirmed solid landing site.",source:"https://www.nature.com/articles/s41586-023-06159-5"},
+ "K2-18 b":{pressurePa:null,tempK:null,equilibriumTempK:258,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://doi.org/10.1073/pnas.2416194122"}
+});
+// Explicit engineering sensitivity cases, NOT retrieved climate-model profiles.
+// b/c pressures below modeled emission constraints in Gialluca et al.
+export function researchScenario(world,mode,g){
+ if(!["thin","dense"].includes(mode))return null;
+ if(world==="TRAPPIST-1 d"){const p=trappistDScenario(mode,g);return {...p,source:STUDY};}
+ const cases={
+ "TRAPPIST-1 b":[[100,490,.032],[800,490,.032]],
+ "TRAPPIST-1 c":[[100,369,.032],[10000,369,.032]],
+ "TRAPPIST-1 e":[[1000,250,.028],[75000,280,.028]],
+ "TRAPPIST-1 f":[[100,220,.044],[50000,250,.044]],
+ "TRAPPIST-1 g":[[100,200,.044],[50000,240,.044]],
+ "TRAPPIST-1 h":[[100,175,.044],[10000,200,.044]]
+ };
+ const c=cases[world];if(!c)return null;
+ const [p,t,m]=c[mode==="thin"?0:1];
+ return {...isothermalScenario(p,t,m,g,"Research-informed sensitivity case; pressure, gas and local temperature assumed independently, not an exact published climate solution"),source:STUDY};
+}
