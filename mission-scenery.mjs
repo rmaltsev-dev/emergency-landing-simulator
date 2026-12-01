@@ -41,3 +41,34 @@ export function drawLander(ctx,x,y,packageId,point){
  if(point?.thrust>0){ctx.rotate((90-point.angle)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
  ctx.restore();
 }
+
+ // Visual severity heuristic only. Not a structural damage or crew injury model.
+ export function impactAppearance(r){
+  if(!r||r.y!==0||!Number.isFinite(r.verticalSpeed))return "airborne";
+  const v=r.verticalSpeed,h=r.horizontalSpeed??0;
+  if(Math.hypot(v,h)>=40)return "wreck";
+  if(h>=10)return "skid";
+  if(v>=15)return "crushed";
+  if(r.averageCrewG==null)return "unassessed";
+  if(r.averageCrewG>8)return "crushed";
+  if(r.averageCrewG>4||h>=2)return "hard";
+  return "settled";
+ }
+ export function drawTouchdown(ctx,x,ground,r,progress=1){
+  const state=impactAppearance(r),dir=Math.sign(r.vx)||1,amount=Math.max(0,Math.min(1,progress));
+  if(state==="airborne")return;
+  ctx.save();ctx.translate(x,ground);
+  const skid=state==="skid"||state==="wreck";
+  if(skid){ctx.strokeStyle="#3b2927";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(dir*65*amount,3);ctx.stroke();ctx.translate(dir*65*amount,0)}
+  if(state==="wreck"||state==="crushed"||state==="skid"){
+   ctx.fillStyle="#c2a18b";for(let i=0;i<18;i++){const dx=(noise(i+3)-.5)*100*amount,dy=-noise(i+40)*22*Math.sin(Math.PI*amount);ctx.fillRect(dx,dy-3,2+noise(i)*6,2)}
+   ctx.fillStyle="#747b7e";ctx.beginPath();ctx.moveTo(-23,0);ctx.lineTo(-18,-9);ctx.lineTo(-4,-13);ctx.lineTo(8,-6);ctx.lineTo(20,-10);ctx.lineTo(25,0);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="#343e43";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-9);ctx.lineTo(-5,-3);ctx.lineTo(2,-9);ctx.lineTo(10,0);ctx.stroke();
+   if(state==="wreck"){ctx.fillStyle="#b7c1c4";ctx.fillRect(-37,-5,12,4);ctx.fillRect(28,-4,9,3);ctx.fillStyle="#34546b";ctx.fillRect(5,-6,7,3)}
+   else if(r.packageId==="A"){ctx.strokeStyle="#b9c2c7";ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-28,0);ctx.moveTo(12,-5);ctx.lineTo(25,0);ctx.stroke()}
+   else if(r.packageId==="C"){ctx.strokeStyle="#c49a61";ctx.beginPath();ctx.ellipse(-21,-2,12,3,0,0,Math.PI*2);ctx.ellipse(21,-2,12,3,0,0,Math.PI*2);ctx.stroke()}
+  }else{ctx.rotate(state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0});}
+  if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
+  ctx.restore();
+  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),46);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT — WRECK ILLUSTRATION",skid:"HIGH HORIZONTAL SPEED — SKID ILLUSTRATION",crushed:"HARD IMPACT — CRUSHED LANDER ILLUSTRATION",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — MODELED VERTICAL LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.font="11px system-ui";ctx.fillStyle="#e0e7eb";ctx.fillText("Illustrative damage only • structural failure and crew survival not predicted",20,80);ctx.restore();
+ }
