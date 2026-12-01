@@ -14,6 +14,7 @@
 <script type="module">
 import {BASE,PACKAGES,simulate} from "./mission-engine.mjs";
 import {WORLDS,EARTH} from "./mission-worlds.mjs";
+import {drawLandscape,drawLander} from "./mission-scenery.mjs";
 const $=id=>document.getElementById(id), num=id=>{const v=$(id).value;if(v.trim()===""||!Number.isFinite(Number(v)))throw Error("Enter a valid number for "+id);return Number(v)}, fmt=(v,d=2)=>v==null||!Number.isFinite(v)?"Not evaluated":v.toFixed(d);
 const worlds=[EARTH,...WORLDS], canvas=$("view"),ctx=canvas.getContext("2d");let burns=[],trials=[],active=null,frame=0,playing=false,last=0,clock=0;
 function option(el,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;el.append(o)}
@@ -23,12 +24,21 @@ function update(){const w=worlds[+$("world").value],p=PACKAGES[$("pkg").value];$
 $("surfaceBox").hidden=w.surface!=="hypothetical";$("air").hidden=$("atm").value==="vacuum";$("chuteBox").hidden=!p.chute;$("burnControls").hidden=!p.powered;if(!p.powered){burns=[];showBurns()}if(!p.chute)$("chute").checked=false;
 }
 metrics($("fixed"),[["Initial altitude","2,000 m"],["Initial vertical velocity","−60 m/s"],["Initial horizontal velocity","+20 m/s"],["Maximum thrust","50,000 N"],["Specific impulse","300 s"],["Fuel reserve goal","80 kg"],["Crew load target / limit","4 g / 8 g"]]);
-["world","pkg","atm"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="world")$("surface").checked=false;update()}));
+["world","pkg","atm"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="world")$("surface").checked=false;update();if(!active)draw({x:0,y:2000},[])}));
 function showBurns(){$("burnList").replaceChildren();burns.forEach((b,i)=>{const row=document.createElement("div"),del=document.createElement("button");row.className="trial";row.textContent=(i+1)+". "+b.start+" s → "+(b.start+b.duration)+" s • "+Math.round(b.throttle*100)+"% • "+b.angle+"° ";del.textContent="Remove";del.onclick=()=>{burns.splice(i,1);showBurns()};row.append(del);$("burnList").append(row)})}
 $("add").onclick=()=>{try{const b={start:num("start"),duration:num("duration"),throttle:num("throttle")/100,angle:num("angle")};if(b.start<0||b.duration<=0||b.throttle<0||b.throttle>1)throw Error("Invalid burn settings");if(burns.some(a=>b.start<a.start+a.duration&&a.start<b.start+b.duration))throw Error("Burns cannot overlap");burns.push(b);burns.sort((a,b)=>a.start-b.start);showBurns();$("error").textContent=""}catch(e){$("error").textContent=e.message}};
 $("clear").onclick=()=>{burns=[];showBurns()};
-function draw(point,path=[]){const W=canvas.width,H=canvas.height,ground=H-35;ctx.fillStyle="#050e17";ctx.fillRect(0,0,W,H);ctx.fillStyle="#8ba5b7";for(let i=0;i<65;i++){ctx.globalAlpha=.25+(i%3)*.2;ctx.fillRect((i*137.3)%W,(i*73.7)%ground,1.5,1.5)}ctx.globalAlpha=1;const all=active?.result.history||path;let minX=Math.min(0,...all.map(p=>p.x)),maxX=Math.max(100,...all.map(p=>p.x)),maxY=Math.max(2000,...all.map(p=>p.y));const sx=x=>45+(x-minX)/(maxX-minX)*(W-90),sy=y=>ground-y/maxY*(ground-35);ctx.strokeStyle="#426474";ctx.fillStyle="#a9bdc8";ctx.font="12px system-ui";for(let i=0;i<=4;i++){let y=maxY*i/4;ctx.beginPath();ctx.moveTo(40,sy(y));ctx.lineTo(W-15,sy(y));ctx.stroke();ctx.fillText(Math.round(y)+" m",4,sy(y)-4)}ctx.fillStyle="#294454";ctx.fillRect(0,ground,W,35);ctx.fillStyle="#c5d3d8";ctx.fillText("ASSUMED LANDING SURFACE • horizontal and vertical scales differ",12,H-12);ctx.strokeStyle="#50e0ca";ctx.lineWidth=2;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.stroke();if(point){ctx.save();ctx.translate(sx(point.x),sy(point.y));ctx.fillStyle="#f5f0e5";ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,10);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.restore()}}
-function telemetry(p){metrics($("live"),[["Time",fmt(p.t,1)+" s"],["Altitude",fmt(p.y,1)+" m"],["Vertical velocity",fmt(p.vy)+" m/s"],["Horizontal velocity",fmt(p.vx)+" m/s"],["Fuel",fmt(p.fuel,1)+" kg"]])}
+function draw(point,path=[]){
+ const W=canvas.width,H=canvas.height,w=active?.world||worlds[+$("world").value].name,pkg=active?.result.packageId||$("pkg").value;
+ const ground=drawLandscape(ctx,W,H,w,point,pkg,active?.result.atmosphere);
+ const all=active?.result.history||path,minX=Math.min(0,...all.map(p=>p.x)),maxX=Math.max(100,...all.map(p=>p.x)),maxY=Math.max(2000,...all.map(p=>p.y));
+ const sx=x=>75+(x-minX)/(maxX-minX)*(W-150),sy=y=>ground-18-y/maxY*(ground-100);
+ ctx.font="12px system-ui";ctx.strokeStyle="#e4edf04a";ctx.fillStyle="#f5f0e5";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=maxY*i/4;ctx.beginPath();ctx.moveTo(55,sy(y));ctx.lineTo(W-15,sy(y));ctx.stroke();ctx.fillText(Math.round(y)+" m",5,sy(y)-4)}
+ ctx.strokeStyle="#50e0ca";ctx.lineWidth=2;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.stroke();
+ if(point)drawLander(ctx,sx(point.x),sy(point.y),pkg,point);
+}
+function telemetry(p){metrics($("live"),[["Time",fmt(p.t,1)+" s"],["Altitude",fmt(p.y,1)+" m"],["Vertical velocity",fmt(p.vy)+" m/s"],["Horizontal velocity",fmt(p.vx)+" m/s"],["Fuel",fmt(p.fuel,1)+" kg"],["Thrust",fmt(p.thrust??0,0)+" N"],["Parachute",p.chute?"Deployed (idealized)":"Not deployed"]])}
 function stop(){playing=false;cancelAnimationFrame(frame);$("pause").textContent=active?.result.history&&clock<active.result.t?"Resume replay":"Replay";$("pause").disabled=!active?.result.history}
 function tick(now){if(!playing)return;const h=active.result.history;clock+=Math.min(.1,(now-last)/1000)*Number($("speed").value);last=now;let i=0;while(i+1<h.length&&h[i+1].t<=clock)i++;draw(h[i],h.slice(0,i+1));telemetry(h[i]);if(i===h.length-1){stop();return}frame=requestAnimationFrame(tick)}
 function replay(){if(!active?.result.history)return;cancelAnimationFrame(frame);clock=0;playing=true;last=performance.now();$("pause").disabled=false;$("pause").textContent="Pause replay";frame=requestAnimationFrame(tick)}
