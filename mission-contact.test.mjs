@@ -1,0 +1,14 @@
+import {assessHorizontal} from "./mission-contact.mjs";
+const checkContact=(ok,msg)=>{if(!ok)throw Error(msg)};
+const runContact=(v=20,vy=2,g=9.81,extra={})=>assessHorizontal({packageId:"A",mass:4000,g,verticalSpeed:vy,horizontalSpeed:v,hardware:{stroke:.6,failed:false},...extra});
+const c=runContact(),zero=runContact(0),moon=runContact(20,2,1.62),frictionless=runContact(20,2,9.81,{muOverride:0});
+checkContact(Math.abs(c.frictionWork-c.horizontalEnergy)<1e-6,"work energy");
+checkContact(c.horizontalImpulse===80000,"impulse");
+checkContact(c.combinedG>(9.81+4/1.2)/9.81,"combined load");
+checkContact(zero.slideDistance===0&&zero.peakAverageLateralForce===0,"zero horizontal");
+checkContact(moon.slideDistance>c.slideDistance,"low gravity slide");
+checkContact(frictionless.slideDistance===null&&frictionless.travelExceeded,"no friction");
+checkContact(runContact(20,2,9.81,{hardware:{failed:true,stroke:.6}}).combinedG===null,"failed vertical");
+checkContact(runContact(20,2,9.81,{packageId:"E"}).combinedG===null,"sky crane unresolved");
+checkContact(runContact(20,2,9.81,{hardware:{stroke:.01,failed:false}}).lateralExceeded,"lateral capacity");
+console.log({contactChecks:9,example:c,moonDistance:moon.slideDistance});
