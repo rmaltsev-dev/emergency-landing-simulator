@@ -34,7 +34,7 @@ export function drawLandscape(ctx,W,H,world,point,packageId,atmosphere){
 export function drawLander(ctx,x,y,packageId,point){
  ctx.save();ctx.translate(x,y);ctx.lineWidth=2;ctx.strokeStyle="#d7dce0";ctx.fillStyle="#c7d2d8";
  if(packageId==="A"){ctx.beginPath();ctx.moveTo(-9,5);ctx.lineTo(-20,18);ctx.lineTo(-26,18);ctx.moveTo(9,5);ctx.lineTo(20,18);ctx.lineTo(26,18);ctx.stroke()}
- if(packageId==="C"){ctx.strokeStyle="#ffc26b";ctx.strokeRect(-18,8,36,5)}
+ if(packageId==="C"){ctx.strokeStyle="#ffc26b";if((point?.bagInflation??0)>0){const b=point.bagInflation;ctx.beginPath();ctx.ellipse(-13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.ellipse(13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.stroke()}else ctx.strokeRect(-18,8,36,5)}
  if(packageId==="D"||packageId==="F"){ctx.fillStyle="#b58b50";ctx.fillRect(-13,8,26,5)}
  ctx.fillStyle="#d7dce0";ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-10,-10);ctx.lineTo(-5,-15);ctx.lineTo(5,-15);ctx.lineTo(10,-10);ctx.lineTo(13,8);ctx.closePath();ctx.fill();ctx.fillStyle="#284b62";ctx.fillRect(-6,-8,12,6);
  if(point?.chuteState==="torn"){ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-20,-32);ctx.moveTo(8,-12);ctx.lineTo(22,-24);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.moveTo(-20,-32);ctx.lineTo(-31,-42);ctx.lineTo(-15,-38);ctx.fill();}else if(point?.chute){ctx.save();ctx.translate(0,-12);ctx.scale(Math.max(.08,point.inflation??1),Math.max(.08,point.inflation??1));ctx.translate(0,12);ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-28,-45);ctx.moveTo(8,-12);ctx.lineTo(28,-45);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.arc(0,-45,28,Math.PI,point.integrity<1?1.55*Math.PI:2*Math.PI);ctx.closePath();ctx.fill();ctx.restore()}
@@ -48,7 +48,7 @@ export function drawLander(ctx,x,y,packageId,point){
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
   if(h>=10)return "skid";
-  if(v>=15)return "crushed";
+  if(v>=15||r.hardware?.failed)return "crushed";
   if(r.averageCrewG==null)return "unassessed";
   if(r.averageCrewG>8)return "crushed";
   if(r.averageCrewG>4||h>=2)return "hard";
@@ -67,7 +67,7 @@ export function drawLander(ctx,x,y,packageId,point){
    if(state==="wreck"){ctx.fillStyle="#b7c1c4";ctx.fillRect(-37,-5,12,4);ctx.fillRect(28,-4,9,3);ctx.fillStyle="#34546b";ctx.fillRect(5,-6,7,3)}
    else if(r.packageId==="A"){ctx.strokeStyle="#b9c2c7";ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-28,0);ctx.moveTo(12,-5);ctx.lineTo(25,0);ctx.stroke()}
    else if(r.packageId==="C"){ctx.strokeStyle="#c49a61";ctx.beginPath();ctx.ellipse(-21,-2,12,3,0,0,Math.PI*2);ctx.ellipse(21,-2,12,3,0,0,Math.PI*2);ctx.stroke()}
-  }else{ctx.rotate(state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0});}
+  }else{ctx.rotate(state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
   if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
   ctx.restore();
   ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),46);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT — WRECK ILLUSTRATION",skid:"HIGH HORIZONTAL SPEED — SKID ILLUSTRATION",crushed:"HARD IMPACT — CRUSHED LANDER ILLUSTRATION",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — MODELED VERTICAL LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.font="11px system-ui";ctx.fillStyle="#e0e7eb";ctx.fillText("Illustrative damage only • structural failure and crew survival not predicted",20,80);ctx.restore();
