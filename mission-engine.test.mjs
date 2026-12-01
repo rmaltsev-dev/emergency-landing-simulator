@@ -1,4 +1,4 @@
-import {simulate} from "./mission-engine.mjs";
+import {simulate,BASE,PACKAGES} from "./mission-engine.mjs";
 
 const near=(a,b,tol)=>{if(Math.abs(a-b)>tol)throw Error(a+" != "+b)};
 const assert=(v,m)=>{if(!v)throw Error(m)};
@@ -14,3 +14,35 @@ assert(simulate({packageId:"A",g:24.8,surface:"none"}).status==="alternative mis
 let rejected=false;try{simulate({packageId:"F",g:3.71,burns:[{start:0,duration:1,throttle:1,angle:90}]})}catch(e){rejected=true}assert(rejected,"F burn rejected");
 const c=simulate({packageId:"C",g:9.81,burns:[{start:0,duration:100,throttle:1,angle:90}]});assert(c.fuel>=0&&c.finalMass>=3460,"No negative fuel");
 console.log({tests:"7 checks passed",plutoNoBurn:a.verticalSpeed,plutoBurn:b.verticalSpeed,remainingFuel:b.fuel});
+
+import {WORLDS} from "./mission-worlds.mjs";
+let checks=0;
+const verify=(ok,label)=>{assert(ok,label);checks++};
+const selected=WORLDS.filter(w=>w.priority), summaries=[];
+for(const w of selected){
+ const free=simulate({packageId:"A",g:w.g,surface:w.surface});
+ verify(Math.abs(free.verticalSpeed-Math.sqrt(60**2+2*w.g*2000))<1e-6,w.name+" vacuum analytic");
+ verify(free.status==="exceeds modeled load limit",w.name+" unbraked load");
+ verify(free.horizontalSpeed===20,w.name+" horizontal conservation");
+ summaries.push({world:w.name,vacuumSpeed:free.verticalSpeed.toFixed(2),crewG:free.averageCrewG.toFixed(2)});
+}
+for(const [id,p] of Object.entries(PACKAGES)){
+ const a=simulate({packageId:id,g:1.62});
+ verify(a.initialMass===4000+p.mass,id+" mass");
+ verify(a.fuel===800,id+" unpowered fuel");
+}
+const rocket=simulate({packageId:"A",g:1.62,burns:[{start:0,duration:2,throttle:1,angle:90}]});
+const sample=rocket.history.find(p=>Math.abs(p.t-2)<.2);
+const exact=-60-1.62*sample.t+BASE.isp*BASE.g0*Math.log(4180/(4180-BASE.thrust/(BASE.isp*BASE.g0)*sample.t));
+verify(Math.abs(sample.vy-exact)<1e-4,"rocket equation");
+const atmosphere={rho0:5.3,scaleHeight:20000,cdArea:12,chuteAt:1500,chuteCd:1.5};
+const titan=selected.find(w=>w.name==="Titan");
+const drag=simulate({packageId:"F",g:titan.g,atmosphere});
+const dragFine=simulate({packageId:"F",g:titan.g,atmosphere,dt:.01});
+verify(drag.verticalSpeed<simulate({packageId:"F",g:titan.g}).verticalSpeed,"drag reduces impact speed");
+verify(Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)<.1,"drag timestep convergence");
+verify(drag.fuel===800,"passive package fuel");
+let overlap=false;try{simulate({packageId:"A",g:1.62,burns:[{start:0,duration:2,throttle:1,angle:90},{start:1,duration:2,throttle:1,angle:90}]})}catch(e){overlap=true}
+verify(overlap,"overlapping burns rejected");
+verify(simulate({packageId:"E",g:1.62}).averageCrewG===null,"sky crane not falsely evaluated");
+console.log({additionalChecks:checks,summaries,titanIllustrative:{speed:drag.verticalSpeed,crewG:drag.averageCrewG,time:drag.t,dtDifference:Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)}});
