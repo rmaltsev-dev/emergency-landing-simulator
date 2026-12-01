@@ -36,3 +36,21 @@ export function localAtmosphere(atmosphere,g,y,vx,vy){
  const density=atmosphere.rho0*Math.exp(-Math.max(0,y)/atmosphere.scaleHeight);
  return {pressurePa:density*g*atmosphere.scaleHeight,density,dynamicPressure:.5*density*((vx-(atmosphere.windX??0))**2+vy**2)};
 }
+
+// Reference profiles use a common pressure-temperature-composition basis,
+// with density and scale height derived using the selected classroom gravity.
+export const REFERENCE_PROFILES=Object.freeze({
+ Earth:{pressurePa:101325,tempK:288.15,molarMass:.0289644,kind:"standard atmosphere",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"},
+ Mars:{pressurePa:636,tempK:214,molarMass:.04349,kind:"published mean reference; site and season vary",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html?level=1"},
+ Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,kind:"Huygens landing-site pressure and temperature; approximate gas mixture",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
+ Venus:{pressurePa:9200000,tempK:737,molarMass:.04345,kind:"rounded planetary reference; ideal-gas approximation at high pressure",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"}
+});
+export function referenceProfile(world,g){
+ const r=REFERENCE_PROFILES[world];if(!r)return null;
+ return {...r,...isothermalScenario(r.pressurePa,r.tempK,r.molarMass,g,r.kind),source:r.source};
+}
+export function atmosphereOptions(world,g){
+ if(REFERENCE_PROFILES[world])return {preset:referenceProfile(world,g)};
+ if(world==="TRAPPIST-1 d")return {thin:trappistDScenario("thin",g),dense:trappistDScenario("dense",g)};
+ return {};
+}
