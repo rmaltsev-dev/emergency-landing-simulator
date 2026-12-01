@@ -1,6 +1,7 @@
 /* Mission Readiness v3 — classroom final-descent model, draft.
    SI units. Local flat surface, constant gravity, stationary atmosphere.
    No certified hardware, injury, terrain, or entry-heating model. */
+import {assessAirbag} from "./mission-airbag.mjs";
 import {assessHorizontal} from "./mission-contact.mjs";
 import {assessImpact,IMPACT_HARDWARE} from "./mission-impact.mjs";
 import {CHUTE_RULE} from "./mission-atmospheres.mjs";
@@ -101,18 +102,19 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  const common={packageId,g,surface,atmosphere,airbagAt,bagInflation,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
  if(y>0)return {...common,status:"no touchdown within modeled window"};
  const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
- const hardware=assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
+ const hardware=packageId==="C"?assessAirbag({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation,ambientPa:atmosphere?atmosphere.rho0*g*atmosphere.scaleHeight:0}):assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
  const usableStroke=hardware?.stroke??null;
  const netDecel=usableStroke===null||usableStroke<=0?null:verticalSpeed**2/(2*usableStroke);
- const averageCrewG=netDecel===null?null:(netDecel+g)/BASE.g0;
+ const averageCrewG=packageId==="C"&&!hardware.failed?null:netDecel===null?null:(netDecel+g)/BASE.g0;
  const supportForcePerCrew=averageCrewG===null?null:100*averageCrewG*BASE.g0;
  const flightAssessmentG=Math.max(peakFlightG,peakFailureG??0);
- const contact=assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware});
- const assessedG=averageCrewG===null?null:Math.max(averageCrewG,flightAssessmentG,contact.combinedG??0);
- const verticalStoppingTime=netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
+ const contact=packageId==="C"?{horizontalEnergy:.5*(dry+fuel)*horizontalSpeed**2,horizontalImpulse:(dry+fuel)*horizontalSpeed,combinedG:null,slideDistance:null,failed:null,status:"airbag rolling and rebound contact unresolved"}:assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware});
+ const airbagPeakG=packageId==="C"&&hardware.peakForce!=null?hardware.peakForce/((dry+fuel)*BASE.g0):null;
+ const assessedG=packageId==="C"?airbagPeakG===null?null:Math.max(airbagPeakG,flightAssessmentG):averageCrewG===null?null:Math.max(averageCrewG,flightAssessmentG,contact.combinedG??0);
+ const verticalStoppingTime=packageId==="C"?null:netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
  const verticalImpulse=(dry+fuel)*verticalSpeed;
- const averageGroundSupportForce=netDecel===null?null:(dry+fuel)*(netDecel+g);
+ const averageGroundSupportForce=packageId==="C"?null:netDecel===null?null:(dry+fuel)*(netDecel+g);
  const status=flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":contact.failed?"horizontal contact design limit exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":contact.combinedG===null?"vertical load within target; horizontal impact unresolved":"within modeled load target";
- return {...common,status,hardware,contact,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:netDecel===null?null:(dry+fuel)*netDecel,
- limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane tether lowering and release are not modeled; powered descent only."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["No validated effective stopping distance for this package."]:[])]};
+ return {...common,status,hardware,contact,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
+ limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"?["Airbag first compression uses nonlinear gas pressure; peak vertical support load estimated, time-average load and coupled rolling/rebound not resolved. Rebound height is an ideal sensitivity estimate."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane tether lowering and release are not modeled; powered descent only."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["No validated effective stopping distance for this package."]:[])]};
 }
