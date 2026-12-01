@@ -48,11 +48,16 @@ verify(simulate({packageId:"E",g:1.62}).averageCrewG===null,"sky crane not false
 console.log({additionalChecks:checks,summaries,titanIllustrative:{speed:drag.verticalSpeed,crewG:drag.averageCrewG,time:drag.t,dtDifference:Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)}});
 
 import {ATMOSPHERES,CHUTE_RULE} from "./mission-atmospheres.mjs";
-const deployTest=simulate({packageId:"F",g:1.35,atmosphere:{...ATMOSPHERES.Titan,cdArea:12,chuteAt:2000,chuteCd:1.5}});
-assert(deployTest.chuteDeferred&&deployTest.deployment,"Titan deployment must wait for safe envelope");
-assert(deployTest.deployment.speed<=CHUTE_RULE.maxSpeed&&deployTest.deployment.dynamicPressure<=CHUTE_RULE.maxDynamicPressure,"Deployment envelope");
-const blocked=simulate({packageId:"F",g:3.71,atmosphere:{...ATMOSPHERES.Mars,cdArea:0,chuteAt:100,chuteCd:1.5}});
-assert(blocked.chuteRequested&&!blocked.deployment,"Late high speed deployment blocked");
+const chuteTrial=(world,g,alt,windX=0)=>simulate({packageId:"F",g,atmosphere:{...ATMOSPHERES[world],cdArea:12,chuteAt:alt,chuteCd:1.5,windX}});
+const earth=chuteTrial("Earth",9.81,2000);
+assert(earth.deployment&&earth.history.some(p=>p.chuteState==="inflating"),"Earth inflation");
+assert(earth.history.some(p=>p.chuteState==="open"),"Earth opens");
+const titanEarly=chuteTrial("Titan",1.35,2000);
+assert(titanEarly.integrity===0&&titanEarly.chuteState==="torn","Titan early tear");
+const titanLate=chuteTrial("Titan",1.35,1500);
+assert(titanLate.integrity>0,"Titan later deployment");
+const wind=chuteTrial("Earth",9.81,2000,-90);
+assert(wind.integrity===0,"High relative wind tears canopy");
 const noAir=simulate({packageId:"F",g:1.62});
 assert(!noAir.deployment,"No parachute in vacuum");
-console.log({deploymentChecks:4,titanDeployment:deployTest.deployment,marsLateDeployment:blocked.deployment});
+console.log({chuteChecks:6,earth:earth.chuteState,titanEarly:titanEarly.chuteState,titanLate:titanLate.chuteState,wind:wind.chuteState});
