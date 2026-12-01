@@ -83,3 +83,11 @@ const crushFail=assessImpact({packageId:"D",mass:4220,g:3.71,verticalSpeed:20,ho
 assert(crushFail.failed&&crushFail.residualEnergy>0,"Crush capacity");
 assert(assessImpact({packageId:"B",mass:4420,g:3.71,verticalSpeed:2,horizontalSpeed:0})===null,"No invented B stroke");
 console.log({hardwareChecks:6,legFail,bagLate:bagLate.hardware,crushFail});
+
+assert(bagLate.averageCrewG===null,"Uninflated bag cannot provide fictional stopping distance");
+const partial=simulate({packageId:"C",g:1.62,airbagAt:50});
+assert(partial.bagInflation>0&&partial.bagInflation<1,"Partial inflation scenario");
+near(partial.averageCrewG,partial.hardware.requiredForce/partial.finalMass/BASE.g0,1e-8);
+const weak=assessImpact({packageId:"C",mass:4260,g:9.81,verticalSpeed:2,horizontalSpeed:0,bagInflation:.1});
+assert(weak.residualEnergy>weak.verticalEnergy,"Gravity adds energy when support is below weight");
+console.log({consistencyChecks:4,partialInflation:partial.bagInflation,partialRequiredG:partial.averageCrewG});
