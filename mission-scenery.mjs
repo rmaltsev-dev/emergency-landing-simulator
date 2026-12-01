@@ -1,0 +1,43 @@
+// Illustrative procedural scenery, NOT topographic data or collision geometry.
+const palettes={
+ "Mars":["#392b32","#c68e69","#97654e","#70412e","#a86a43","#492b24","dust"],
+ "Titan":["#583a20","#e0a65d","#a17b46","#655037","#8b6a40","#443526","haze"],
+ "Moon":["#03050b","#080b13","#777a80","#44474f","#77777a","#35363b","vacuum"],
+ "Europa":["#020510","#0c1425","#a9b9c8","#657b91","#d4dce0","#815c54","ice"],
+ "TRAPPIST-1 d":["#29141d","#a96559","#745050","#4d3439","#88645b","#39292e","hypothetical"],
+ "Earth":["#224d80","#9fc8e4","#63838c","#456c5b","#647d50","#394c35","air"],
+ "Venus":["#594326","#d4ae65","#967749","#765330","#9b7043","#4d3626","haze"],
+ "Io":["#070912","#191820","#9c8b47","#736333","#c4a85a","#65502c","vacuum"],
+ "Pluto":["#050710","#11182a","#a8a5aa","#6e6777","#b1a0a0","#514552","ice"],
+ "Mercury":["#03050b","#0a0d15","#88807b","#504943","#82766d","#423a36","vacuum"],
+ "Ganymede":["#03050b","#101827","#8a929e","#5c626e","#a0a4a8","#544f50","ice"]
+};
+const fallback=["#160f1d","#70515e","#82717b","#524652","#8b777a","#42383e","hypothetical"];
+const mod=(n,m)=>((n%m)+m)%m;
+const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function ridge(ctx,W,H,base,amp,shift,color,seed){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);for(let x=-12;x<=W+12;x+=4){const u=(x+shift)/100;const i=Math.floor(u),f=u-i,k=f*f*(3-2*f);const n=noise(i+seed)*(1-k)+noise(i+1+seed)*k;ctx.lineTo(x,base-amp*(.25+.75*n)-Math.sin(u*2.7+seed)*amp*.12)}ctx.lineTo(W,H);ctx.closePath();ctx.fill()}
+export function drawLandscape(ctx,W,H,world,point,packageId,atmosphere){
+ const p=palettes[world]||fallback,alt=Math.max(0,point?.y??2000),x=point?.x??0,ground=H-48;
+ const sky=ctx.createLinearGradient(0,0,0,ground);sky.addColorStop(0,p[0]);sky.addColorStop(1,p[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ if(["vacuum","ice","hypothetical"].includes(p[6])){ctx.fillStyle="#e1e8ee";for(let i=0;i<100;i++){ctx.globalAlpha=.2+noise(i)*.65;ctx.fillRect(mod(i*137.3-x*.008,W),noise(i+100)*ground*.65,i%11===0?2:1,i%11===0?2:1)}ctx.globalAlpha=1}
+ if(world==="Europa"){ctx.fillStyle="#d5b8a0";ctx.beginPath();ctx.arc(W*.78,ground*.22,42,0,Math.PI*2);ctx.fill();ctx.save();ctx.clip();ctx.fillStyle="#aa826b";for(let i=0;i<5;i++)ctx.fillRect(W*.78-45,ground*.22-35+i*17,90,6);ctx.restore()}
+ const horizon=ground-25-65/(1+alt/300);
+ ridge(ctx,W,H,horizon,65,x*.045,p[2],11);ridge(ctx,W,H,horizon+30,43,x*.15,p[3],29);
+ ctx.fillStyle=p[4];ctx.fillRect(0,ground,W,H-ground);
+ for(let i=0;i<85;i++){const xx=mod(i*97.3-x*.6,W+40)-20,yy=ground+noise(i+51)*48;const r=1+noise(i+8)*5;ctx.fillStyle=p[5];ctx.beginPath();ctx.ellipse(xx,yy,r*1.8,r*.55,0,0,Math.PI*2);ctx.fill()}
+ if(p[6]==="ice"){ctx.strokeStyle=p[5];ctx.lineWidth=1.5;for(let i=0;i<7;i++){const xx=mod(i*151-x*.6,W+100)-50;ctx.beginPath();ctx.moveTo(xx,ground);ctx.lineTo(xx+22,ground+14);ctx.lineTo(xx-9,H);ctx.stroke()}}
+ if(p[6]==="haze"||p[6]==="dust"){const haze=ctx.createLinearGradient(0,ground-150,0,ground);haze.addColorStop(0,"transparent");haze.addColorStop(1,world==="Titan"?"#e6a75a77":"#d4a17b55");ctx.fillStyle=haze;ctx.fillRect(0,ground-150,W,150)}
+ ctx.fillStyle="#06111bcc";ctx.fillRect(10,10,W-20,27);ctx.fillStyle="#f5f0e5";ctx.font="12px system-ui";ctx.fillText(world.toUpperCase()+" // "+(p[6]==="hypothetical"?"HYPOTHETICAL SCENERY":"ILLUSTRATIVE SCENERY")+" • "+(atmosphere?"ATMOSPHERE MODEL":"VACUUM CONTROL"),18,28);
+ ctx.fillStyle="#06111bd9";ctx.fillRect(0,H-23,W,23);ctx.fillStyle="#e5e9ec";ctx.fillText("FLAT COLLISION SURFACE • scenery is visual only • axes not to scale",12,H-7);
+ return ground;
+}
+export function drawLander(ctx,x,y,packageId,point){
+ ctx.save();ctx.translate(x,y);ctx.lineWidth=2;ctx.strokeStyle="#d7dce0";ctx.fillStyle="#c7d2d8";
+ if(packageId==="A"){ctx.beginPath();ctx.moveTo(-9,5);ctx.lineTo(-20,18);ctx.lineTo(-26,18);ctx.moveTo(9,5);ctx.lineTo(20,18);ctx.lineTo(26,18);ctx.stroke()}
+ if(packageId==="C"){ctx.strokeStyle="#ffc26b";ctx.strokeRect(-18,8,36,5)}
+ if(packageId==="D"||packageId==="F"){ctx.fillStyle="#b58b50";ctx.fillRect(-13,8,26,5)}
+ ctx.fillStyle="#d7dce0";ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-10,-10);ctx.lineTo(-5,-15);ctx.lineTo(5,-15);ctx.lineTo(10,-10);ctx.lineTo(13,8);ctx.closePath();ctx.fill();ctx.fillStyle="#284b62";ctx.fillRect(-6,-8,12,6);
+ if(point?.chute){ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-28,-45);ctx.moveTo(8,-12);ctx.lineTo(28,-45);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.arc(0,-45,28,Math.PI,2*Math.PI);ctx.closePath();ctx.fill()}
+ if(point?.thrust>0){ctx.rotate((point.angle-90)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
+ ctx.restore();
+}
