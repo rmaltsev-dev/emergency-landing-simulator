@@ -46,3 +46,13 @@ let overlap=false;try{simulate({packageId:"A",g:1.62,burns:[{start:0,duration:2,
 verify(overlap,"overlapping burns rejected");
 verify(simulate({packageId:"E",g:1.62}).averageCrewG===null,"sky crane not falsely evaluated");
 console.log({additionalChecks:checks,summaries,titanIllustrative:{speed:drag.verticalSpeed,crewG:drag.averageCrewG,time:drag.t,dtDifference:Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)}});
+
+import {ATMOSPHERES,CHUTE_RULE} from "./mission-atmospheres.mjs";
+const deployTest=simulate({packageId:"F",g:1.35,atmosphere:{...ATMOSPHERES.Titan,cdArea:12,chuteAt:2000,chuteCd:1.5}});
+assert(deployTest.chuteDeferred&&deployTest.deployment,"Titan deployment must wait for safe envelope");
+assert(deployTest.deployment.speed<=CHUTE_RULE.maxSpeed&&deployTest.deployment.dynamicPressure<=CHUTE_RULE.maxDynamicPressure,"Deployment envelope");
+const blocked=simulate({packageId:"F",g:3.71,atmosphere:{...ATMOSPHERES.Mars,cdArea:0,chuteAt:100,chuteCd:1.5}});
+assert(blocked.chuteRequested&&!blocked.deployment,"Late high speed deployment blocked");
+const noAir=simulate({packageId:"F",g:1.62});
+assert(!noAir.deployment,"No parachute in vacuum");
+console.log({deploymentChecks:4,titanDeployment:deployTest.deployment,marsLateDeployment:blocked.deployment});
