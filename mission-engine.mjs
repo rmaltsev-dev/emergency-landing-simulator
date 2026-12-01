@@ -1,6 +1,7 @@
 /* Mission Readiness v3 — classroom final-descent model, draft.
    SI units. Local flat surface, constant gravity, stationary atmosphere.
    No certified hardware, injury, terrain, or entry-heating model. */
+import {assessImpact,IMPACT_HARDWARE} from "./mission-impact.mjs";
 import {CHUTE_RULE} from "./mission-atmospheres.mjs";
 export const BASE = Object.freeze({dry:3200,fuel:800,reserve:80,thrust:50000,isp:300,g0:9.81,altitude:2000,vx:20,vy:-60,targetG:4,limitG:8});
 export const PACKAGES = Object.freeze({
@@ -13,7 +14,7 @@ export const PACKAGES = Object.freeze({
 });
 const finite=(n)=>typeof n==="number"&&Number.isFinite(n);
 function requireValue(ok,message){if(!ok)throw new Error(message)}
-export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],dt=0.02,maxTime=1200}){
+export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],airbagAt=100,dt=0.02,maxTime=1200}){
  const p=PACKAGES[packageId];
  requireValue(p,"Unknown landing package");
  requireValue(finite(g)&&g>0,"Positive local gravity required");
@@ -31,9 +32,10 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],d
   requireValue(p.powered&&[b.start,b.duration,b.throttle,b.angle].every(finite)&&b.start>=0&&b.duration>0&&b.throttle>=0&&b.throttle<=1,"Invalid burn or package has no powered braking");
   requireValue(!i||b.start>=commands[i-1].start+commands[i-1].duration,"Overlapping burns are not allowed");
  }
+ requireValue(packageId!=="C"||(finite(airbagAt)&&airbagAt>=0&&airbagAt<=BASE.altitude),"Invalid airbag deployment altitude");
  const dry=BASE.dry+p.mass;
- let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90,chuteRequested=false,deployment=null,chuteState="stowed",inflation=0,integrity=1,peakChuteForce=0,events=[],crewG=0,peakOpeningG=null,peakFailureG=null,peakUnloadingG=null,timeAbove4g=0,timeAbove8g=0,firstOverLimit=null;
- const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,chute,chuteState,inflation,integrity,thrust:displayThrust,angle:displayAngle});
+ let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90,chuteRequested=false,deployment=null,chuteState="stowed",inflation=0,integrity=1,peakChuteForce=0,events=[],crewG=0,peakOpeningG=null,peakFailureG=null,peakUnloadingG=null,timeAbove4g=0,timeAbove8g=0,firstOverLimit=null,bagStart=null,bagInflation=0;
+ const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,bagInflation,chute,chuteState,inflation,integrity,thrust:displayThrust,angle:displayAngle});
  sample();
  const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
  while(t<maxTime-1e-9&&y>0&&y<20000){
@@ -89,11 +91,13 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],d
   peakFlightG=Math.max(peakFlightG,crewG);
   if(crewG>BASE.targetG)timeAbove4g+=h;
   if(crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t,phase:chuteRequested&&t-deployment.t<CHUTE_RULE.inflationTime?"canopy opening":"descent",g:crewG};}
+  if(packageId==="C"&&bagStart===null&&y<=airbagAt&&vy<0){bagStart=t;events.push({t,type:"airbag inflation initiated"});}
+  if(bagStart!==null)bagInflation=Math.min(1,(t+h-bagStart)/IMPACT_HARDWARE.C.inflationTime);
   x+=vx*h+0.5*ax*h*h;y=ny;vx+=ax*h;vy+=ay*h;fuel=Math.max(0,fuel-rate*h);t+=h;
   if(t-history[history.length-1].t>=0.2||y===0)sample();
  }
  if(history[history.length-1].t!==t)sample();
- const common={packageId,g,surface,atmosphere,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
+ const common={packageId,g,surface,atmosphere,airbagAt,bagInflation,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
  if(y>0)return {...common,status:"no touchdown within modeled window"};
  const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
  const netDecel=p.crush===null?null:verticalSpeed**2/(2*p.crush);
@@ -104,7 +108,8 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],d
  const verticalStoppingTime=netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
  const verticalImpulse=(dry+fuel)*verticalSpeed;
  const averageGroundSupportForce=netDecel===null?null:(dry+fuel)*(netDecel+g);
- const status=flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":"within modeled load target";
- return {...common,status,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:netDecel===null?null:(dry+fuel)*netDecel,
- limitations:[...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane tether lowering and release are not modeled; powered descent only."]:[]),"Vertical impact load only; horizontal stopping and peak impact forces not assessed.","Equipment energy capacity, terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["No validated effective stopping distance for this package."]:[])]};
+ const hardware=assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
+ const status=flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":"within modeled load target";
+ return {...common,status,hardware,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:netDecel===null?null:(dry+fuel)*netDecel,
+ limitations:[...(hardware?.failed?["Impact protection capacity exceeded: full-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane tether lowering and release are not modeled; powered descent only."]:[]),"Vertical impact load only; horizontal stopping and peak impact forces not assessed.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["No validated effective stopping distance for this package."]:[])]};
 }
