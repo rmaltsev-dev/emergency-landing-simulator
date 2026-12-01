@@ -1,0 +1,13 @@
+import {assessThermal,THERMAL} from "./mission-thermal.mjs";
+const history=[{t:0,y:2000,vx:0,vy:-60},{t:30,y:200,vx:0,vy:-60}];
+const profile={tempK:737,rho0:65,scaleHeight:15000,molarMass:.044};
+const run=(packageId,p=profile,rad=null)=>assessThermal({result:{packageId,history},profile:p,radiativeK:rad});
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const a=run("A"),b=run("B"),cold=run("A",{...profile,tempK:94,rho0:5.43}),unknown=run("A",null),rad=run("A",null,100);
+check(a.finalHullK>THERMAL.initialK,"Hot atmosphere heats hull");
+check(b.finalHullK<a.finalHullK&&b.finalShieldK>b.finalHullK,"Shield delays heat transfer");
+check(cold.finalHullK<THERMAL.initialK,"Cold atmosphere cools hull");
+check(unknown.status==="thermal conditions unresolved","Unknown radiation not fabricated");
+check(rad.finalHullK<THERMAL.initialK,"Radiation cools hull");
+for(const r of [a,b,cold,rad])check(Math.abs(r.energyResidual)<.001,"Energy balance");
+console.log({checks:9,hotHull:a.finalHullK,shieldedHull:b.finalHullK,shield:b.finalShieldK,coldHull:cold.finalHullK});
