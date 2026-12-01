@@ -1,0 +1,12 @@
+import {equipmentSpecs,assessEquipment} from "./mission-equipment.mjs";
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+for(const id of "ABCDEF")check(equipmentSpecs(id).some(c=>c.key==="hull"),id);
+const run=(packageId,extra={})=>assessEquipment({result:{packageId,atmosphere:{rho0:1},environment:{tempK:737},thermal:{minHullK:293,peakHullK:310,peakShieldK:500},...extra}}).components;
+check(run("B").find(c=>c.key==="canopy").status.includes("unresolved"),"ambient is not component temperature");
+check(run("B").find(c=>c.key==="shield").status==="within modeled temperature band","shield temperature");
+check(run("B",{chuteState:"torn"}).find(c=>c.key==="canopy").status==="modeled canopy failure","canopy failure");
+check(run("C",{hardware:{failed:true}}).find(c=>c.key==="airbags").status==="modeled impact capacity exceeded","airbag capacity");
+check(run("F",{atmosphere:null}).find(c=>c.key==="canopy").status.includes("no aerodynamic"),"vacuum");
+check(run("A",{thermal:{minHullK:170,peakHullK:300}}).find(c=>c.key==="hull").status.includes("outside"),"cold hull");
+check(run("A",{environment:{limits:{maxInwardPa:100000,maxOutwardPa:120000},maxInward:9000000}}).find(c=>c.key==="hull").status.includes("pressure"),"pressure");
+console.log("13 equipment checks passed");
