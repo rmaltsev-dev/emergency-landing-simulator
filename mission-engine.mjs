@@ -40,15 +40,15 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  requireValue(packageId!=="E"||(finite(craneAt)&&craneAt>=1&&craneAt<=CRANE.maxLength),"Invalid sky crane capture altitude");
  const dry=BASE.dry+p.mass;
  let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90,chuteRequested=false,deployment=null,chuteState="stowed",inflation=0,integrity=1,peakChuteForce=0,events=[],crewG=0,peakOpeningG=null,peakFailureG=null,peakUnloadingG=null,timeAbove4g=0,timeAbove8g=0,firstOverLimit=null,bagStart=null,bagInflation=0;
- let crane=null;
- const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,bagInflation,chute,chuteState,inflation,integrity,thrust:displayThrust,angle:displayAngle});
+ let crane=null,displayDrag=null,lastBurn=null;
+ const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,bagInflation,chute,chuteState,inflation,integrity,thrust:displayThrust,dragN:displayDrag,angle:displayAngle,phase:"approach"});
  sample();
  const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
  while(t<maxTime-1e-9&&y>0&&y<20000){
   if(packageId==="E"&&y<=craneAt&&y>=1&&Math.abs(vx)<=CRANE.approachTolerance&&Math.abs(vy)<=CRANE.approachTolerance){
    sample();crane=lowerCrane({g,fuel,altitude:y,vx,vy,base:BASE,windX:atmosphere?.windX??0});
    const start=t,origin=x;
-   for(const point of crane.history.slice(1))history.push({...point,t:start+point.t,x:origin,vx:0,stageX:origin+point.stageX,thrust:null});
+   for(const point of crane.history.slice(1))history.push({...point,t:start+point.t,x:origin,vx:0,stageX:origin+point.stageX});
    events.push({t:start,type:"sky crane capture"},...crane.events.map(e=>({...e,t:start+e.t})));
    t+=crane.t;fuel=crane.fuel;y=Math.max(0,crane.payloadAltitude);vx=0;vy=crane.released?0:crane.history.at(-1)?.vy??0;peakFlightG=Math.max(peakFlightG,crane.peakCrewG);
    break;
@@ -57,6 +57,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
   for(const edge of boundaries)if(edge>t+1e-9){h=Math.min(h,edge-t);break}
   const b=commands.find(b=>t+1e-9>=b.start&&t+1e-9<b.start+b.duration);
   let thrust=b&&fuel>1e-9?BASE.thrust*b.throttle:0;
+  if(b!==lastBurn){if(lastBurn)events.push({t,type:"burn command ended"});if(b)events.push({t,type:"burn command started",throttle:b.throttle,angle:b.angle});lastBurn=b;}
   displayThrust=thrust;displayAngle=b?.angle??90;
   const rate=thrust/(BASE.isp*BASE.g0);
   if(rate>0)h=Math.min(h,fuel/rate);
@@ -81,7 +82,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
   }
   chute=chuteRequested&&integrity>0;
   const cdArea=atmosphere?(atmosphere.cdArea+(chute?CHUTE_RULE.area*atmosphere.chuteCd*inflation*integrity:0)):0;
-  const drag=q*cdArea;
+  const drag=q*cdArea;displayDrag=drag;
   const px=(thrust*Math.cos(a)-(speed?drag*relX/speed:0))/mass;
   const py=(thrust*Math.sin(a)-(speed?drag*relY/speed:0))/mass;
   const ax=px,ay=py-g;
@@ -107,13 +108,14 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
   if(crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t,phase:chuteRequested&&t-deployment.t<CHUTE_RULE.inflationTime?"canopy opening":"descent",g:crewG};}
   if(packageId==="C"&&bagStart===null&&y<=airbagAt&&vy<0){bagStart=t;events.push({t,type:"airbag inflation initiated"});}
   if(bagStart!==null)bagInflation=Math.min(1,(t+h-bagStart)/IMPACT_HARDWARE.C.inflationTime);
-  x+=vx*h+0.5*ax*h*h;y=ny;vx+=ax*h;vy+=ay*h;fuel=Math.max(0,fuel-rate*h);t+=h;
+  x+=vx*h+0.5*ax*h*h;y=ny;vx+=ax*h;vy+=ay*h;fuel=Math.max(0,fuel-rate*h);t+=h;if(rate>0&&fuel<=1e-9&&!events.some(e=>e.type==="fuel exhausted"))events.push({t,type:"fuel exhausted"});
   if(t-history[history.length-1].t>=0.2||y===0)sample();
  }
  if(history[history.length-1].t!==t)sample();
  const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
  if(crane)return {...common,status:peakFlightG>BASE.limitG?"exceeds modeled load limit":crane.status,assessedG:peakFlightG,verticalSpeed:crane.released?0:null,horizontalSpeed:crane.released?0:null,impactKE:crane.released?0:null,limitations:["Idealized capture, controlled vertical lowering and initial stage clearance only; no tether swing, aerodynamic forces on separated bodies, capture shock or actual release contact mechanics. Stage retains all remaining fuel."]};
  if(y>0)return {...common,status:"no touchdown within modeled window"};
+ events.push({t,type:"touchdown"});
  const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
  const hardware=packageId==="C"?assessAirbag({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation,ambientPa:atmosphere?atmosphere.rho0*g*atmosphere.scaleHeight:0}):assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
  const protection=packageId==="B"?requiredProtection({mass:dry+fuel,g,verticalSpeed,horizontalSpeed}):null;
