@@ -372,6 +372,8 @@ function assessImpact({packageId,mass,g,verticalSpeed,horizontalSpeed,bagInflati
 // Flat-surface Coulomb sliding sensitivity model. Fictional lateral equipment ratings.
 // Vertical compression is constant average deceleration; no tip-over, rebound or terrain collision.
 const CONTACT=Object.freeze({
+ B:{mu:.30,maxLateralN:60000,maxSlideM:5},
+ E:{mu:.30,maxLateralN:60000,maxSlideM:5},
  A:{mu:.45,maxLateralN:90000,maxSlideM:5},
  C:{mu:.30,maxLateralN:60000,maxSlideM:20},
  D:{mu:.40,maxLateralN:100000,maxSlideM:10},
@@ -588,7 +590,7 @@ function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],airbagAt
  if(history[history.length-1].t!==t)sample();
  const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
  if(crane)return {...common,status:peakFlightG>BASE.limitG?"exceeds modeled load limit":crane.status,assessedG:peakFlightG,verticalSpeed:crane.released?0:null,horizontalSpeed:crane.released?0:null,impactKE:crane.released?0:null,limitations:["Idealized capture, controlled vertical lowering and initial stage clearance only; no tether swing, aerodynamic forces on separated bodies, capture shock or actual release contact mechanics. Stage retains all remaining fuel."]};
- if(y>0)return {...common,status:"no touchdown within modeled window"};
+ if(y>0)return {...common,assessedG:Math.max(peakFlightG,peakFailureG??0),status:y>=20000?"descent corridor exited":"mission time limit reached"};
  events.push({t,type:"touchdown"});
  const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
  const hardware=packageId==="C"?assessAirbag({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation,ambientPa:atmosphere?atmosphere.rho0*g*atmosphere.scaleHeight:0}):assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
@@ -600,14 +602,19 @@ function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],airbagAt
  const averageCrewG=packageId==="C"&&!hardware.failed?null:netDecel===null?null:(netDecel+g)/BASE.g0;
  const supportForcePerCrew=averageCrewG===null?null:100*averageCrewG*BASE.g0;
  const flightAssessmentG=Math.max(peakFlightG,peakFailureG??0);
- const contact=packageId==="C"?{horizontalEnergy:.5*(dry+fuel)*horizontalSpeed**2,horizontalImpulse:(dry+fuel)*horizontalSpeed,combinedG:null,slideDistance:null,failed:null,status:"airbag rolling and rebound contact unresolved"}:assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware});
+ const residualSpeed=hardware?.failed?(hardware.residualSpeed??verticalSpeed):0;
+ const fallbackG=hardware?.failed?(residualSpeed**2/(2*.10)+g)/BASE.g0:0;
+ const contactStroke=packageId==="C"?Math.max(.001,hardware.compression??.10):usableStroke??.10;
+ const contact=assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware:{stroke:contactStroke,failed:false}});
+ const touchdownEstimateG=Math.max(fallbackG,contact.combinedG??0,averageCrewG??0,packageId==="C"?(hardware.peakForce??0)/((dry+fuel)*BASE.g0):0);
+ const residualContact={speed:residualSpeed,stroke:.10,requiredG:fallbackG,basis:"After impact hardware capacity is exhausted, residual vertical energy is stopped over an assumed 0.10 m capsule deformation. Lateral load uses intact-contact sensitivity, not a resolved wreck trajectory."};
  const airbagPeakG=packageId==="C"&&hardware.peakForce!=null?hardware.peakForce/((dry+fuel)*BASE.g0):null;
- const assessedG=packageId==="C"?airbagPeakG===null?null:Math.max(airbagPeakG,flightAssessmentG):averageCrewG===null?null:Math.max(averageCrewG,flightAssessmentG,contact.combinedG??0);
+ const assessedG=Math.max(touchdownEstimateG,flightAssessmentG);
  const verticalStoppingTime=packageId==="C"?null:netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
  const verticalImpulse=(dry+fuel)*verticalSpeed;
  const averageGroundSupportForce=packageId==="C"?null:netDecel===null?null:(dry+fuel)*(netDecel+g);
  const status=packageId==="E"?"sky crane capture not achieved — uncontrolled touchdown":flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":contact.failed?"horizontal contact design limit exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":contact.combinedG===null?"vertical load within target; horizontal impact unresolved":"within modeled load target";
- return {...common,status,hardware,contact,protection,progressive,capsuleEstimate,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
+ return {...common,status,hardware,contact,protection,progressive,capsuleEstimate,residualContact,touchdownEstimateG,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
  limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"?["Airbag first compression uses nonlinear gas pressure; peak vertical support load estimated, time-average load and coupled rolling/rebound not resolved. Rebound height is an ideal sensitivity estimate."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane capture conditions were not achieved before ground contact."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["Unprotected touchdown assumes 0.10 m effective deformation; required stopping load is an estimate, not rated impact protection."]:[])]};
 }
 
@@ -801,16 +808,16 @@ function drawLander(ctx,x,y,packageId,point){
 
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
-  if(r.hardware?.failed||r.assessedG>8)return "crushed";
+  if(r.hardware?.failed||(r.touchdownEstimateG??r.averageCrewG??0)>8)return "crushed";
   if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&h<10)return "airbag";
   if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
   if(r.contact?.slideDistance>0.1&&!r.hardware?.failed)return "slide";
   if(h>=10)return "skid";
   if(v>=15||r.hardware?.failed)return "crushed";
-  if(r.averageCrewG==null)return "unassessed";
-  if(r.averageCrewG>8)return "crushed";
-  if(r.averageCrewG>4||h>=2)return "hard";
+  if(r.touchdownEstimateG==null&&r.averageCrewG==null)return "unassessed";
+  if((r.touchdownEstimateG??r.averageCrewG)>8)return "crushed";
+  if((r.touchdownEstimateG??r.averageCrewG)>4||h>=2)return "hard";
   return "settled";
  }
  function drawTouchdown(ctx,x,ground,r,progress=1){
@@ -892,7 +899,7 @@ crewState("good","Crew aboard • awaiting launch");
 function telemetry(p){const pkg=active?.result.packageId??$("pkg").value;const rows=[["Time",fmt(p.t,1)+" s"],["Altitude",fmt(p.y,1)+" m"],["Vertical velocity",fmt(p.vy)+" m/s"],["Horizontal velocity",fmt(p.vx)+" m/s"],["Fuel",fmt(p.fuel,1)+" kg"],["Crew support load",fmt(p.crewG)+" g"]];if(PACKAGES[pkg].powered)rows.push(["Thrust",fmt(p.thrust,0)+" N"]);if(PACKAGES[pkg].chute)rows.push(["Parachute",p.chuteState??"Stowed"]);if(pkg==="C")rows.push(["Airbag inflation",fmt((p.bagInflation??0)*100,0)+"%"]);metrics($("live"),rows);$("fuelGauge").value=p.fuel??800;$("loadGauge").value=Math.min(8,p.crewG??0);if(playing)crewState(p.crewG>8?"bad":p.crewG>4?"caution":"good",p.crewG>8?"Flight load above 8 g limit":p.crewG>4?"Flight load above target":"Four crew aboard • descent in progress");const ev=(active?.result.events??[]).filter(e=>e.t<=p.t).slice(-5);$("liveEvents").replaceChildren();for(const e of ev){const d=document.createElement("div");d.textContent=fmt(e.t,1)+" s — "+(e.type??e.label??e.message??"Flight event");$("liveEvents").append(d)}}
 function hideDebrief(){ $("crewOutcome").hidden=true; $("status").textContent="Mission in progress";$("status").dataset.tone="";$("summaryResults").replaceChildren();$("nextSteps").hidden=true;$("technicalResults").hidden=true;$("pressureFailureIcon").hidden=true;$("trials").hidden=true;$("instrumentPanel").hidden=true;for(const id of ["export","csv","saveNotes"])$(id).disabled=true;crewState("good","Four crew aboard • descent in progress");}
 function finishDebrief(){if(!active)return;showResult(active.result);showCrewOutcome(active.result);$("trials").hidden=false;$("instrumentPanel").hidden=false;showTrials();refreshGraph();const tone=$("status").dataset.tone;crewState(active.result.missionOutcome?.crewStatus==="Crew lost"?"lost":tone==="bad"?"bad":tone==="good"?"good":"caution",active.result.missionOutcome?.crewStatus??"Crew protection failed");}
-function showCrewOutcome(r){const rows=flightData(r);$("crewOutcome").hidden=!rows.length;if(!rows.length)return;drawGraph($("crewGraph"),rows,"crew",missionEvents(r));const contact=r.packageId==="C"?r.airbagPeakG:r.contact?.combinedG??r.averageCrewG;const flightPeak=Math.max(r.peakFlightG??0,r.peakFailureG??0);metrics($("crewOutcomeStats"),[["Peak modeled flight load",fmt(flightPeak,2)+" g"],[r.packageId==="C"?"Estimated peak airbag compression load":r.hardware?.failed||r.capsuleEstimate?"Required average load to stop within stroke":"Modeled average touchdown support load",Number.isFinite(contact)?fmt(contact,2)+" g":"Not evaluated"],["Highest assessed crew load",Number.isFinite(r.assessedG)?fmt(r.assessedG,2)+" g":"Not fully evaluated"],["Flight time above 8 g",Number.isFinite(r.timeAbove8g)?fmt(r.timeAbove8g,2)+" s":"Not evaluated"]]);}
+function showCrewOutcome(r){const rows=flightData(r);$("crewOutcome").hidden=!rows.length;if(!rows.length)return;drawGraph($("crewGraph"),rows,"crew",missionEvents(r));const contact=r.touchdownEstimateG??(r.packageId==="C"?r.airbagPeakG:r.contact?.combinedG??r.averageCrewG);const flightPeak=Math.max(r.peakFlightG??0,r.peakFailureG??0);metrics($("crewOutcomeStats"),[["Peak modeled flight load",fmt(flightPeak,2)+" g"],[r.hardware?.failed?"Estimated required stopping load after equipment failure":r.capsuleEstimate?"Estimated required touchdown load":r.packageId==="C"?"Estimated touchdown load":"Modeled average touchdown support load",Number.isFinite(contact)?fmt(contact,2)+" g":"Not evaluated"],["Highest assessed crew load",Number.isFinite(r.assessedG)?fmt(r.assessedG,2)+" g":"Not fully evaluated"],["Flight time above 8 g",Number.isFinite(r.timeAbove8g)?fmt(r.timeAbove8g,2)+" s":"Not evaluated"]]);}
 function stop(){playing=false;cancelAnimationFrame(frame);$("pause").textContent=active?.result.history?.length&&clock<active.result.t?"Resume replay":"Replay";$("pause").disabled=!active?.result.history?.length}
 function tick(now){if(!playing)return;const h=active.result.history;clock+=Math.min(.1,(now-last)/1000)*Number($("speed").value);last=now;let i=0;while(i+1<h.length&&h[i+1].t<=clock)i++;draw(h[i],h.slice(0,i+1));telemetry(h[i]);if(i===h.length-1){if(active.result.y===0){const progress=Math.min(1,(clock-active.result.t)/Number($("speed").value)/(active.result.packageId==="C"?1.8:.65));draw(h[i],h.slice(0,i+1),Math.max(0,progress));if(progress<1){frame=requestAnimationFrame(tick);return}}stop();finishDebrief();return}frame=requestAnimationFrame(tick)}
 function replay(){if(!active?.result.history?.length)return;cancelAnimationFrame(frame);clock=0;hideDebrief();playing=true;last=performance.now();$("pause").disabled=false;$("pause").textContent="Pause replay";frame=requestAnimationFrame(tick)}
@@ -900,14 +907,14 @@ $("pause").onclick=()=>{if(playing){stop();return}if(active?.result.history&&clo
 function pressureFailure(e){return !!e?.limits&&((e.maxInward!=null&&e.maxInward>e.limits.maxInwardPa)||(e.maxOutward!=null&&e.maxOutward>e.limits.maxOutwardPa))}
 function clearPreview(){ $("crewOutcome").hidden=true;stop();active=null;clock=0;$("trials").hidden=false;$("instrumentPanel").hidden=false;showTrials();crewState("good","Four crew aboard • awaiting launch");$("pause").disabled=true;$("status").textContent="Ready for a new mission";$("status").dataset.tone="";$("pressureFailureIcon").hidden=true;$("summaryResults").replaceChildren();$("nextSteps").hidden=true;$("technicalResults").hidden=true;$("saveNotes").disabled=true;$("error").textContent="";$("replayLabel").textContent="New setup — previous runs saved in Trial history.";draw({x:0,y:2000},[]);telemetry({t:0,x:0,y:2000,vx:20,vy:-60,fuel:800});}
 function studentSummary(r){
- const alt=r.feasibility?.kind==="alternative",pressure=pressureFailure(r.environment),thermal=!!r.thermal?.firstLimit,load=r.assessedG,failed=!!r.hardware?.failed||!!r.contact?.lateralExceeded||!!r.contact?.travelExceeded,craneFail=r.packageId==="E"&&!r.crane?.released,over=Number.isFinite(load)&&load>8,unresolved=load==null;
+ const alt=r.feasibility?.kind==="alternative",pressure=pressureFailure(r.environment),thermal=!!r.thermal?.firstLimit,load=r.assessedG,failed=!!r.hardware?.failed||!!r.contact?.lateralExceeded||!!r.contact?.travelExceeded,craneFail=r.packageId==="E"&&(!r.crane?.released||!r.crane?.cleared),over=Number.isFinite(load)&&load>8,unresolved=load==null;
  const appearance=impactAppearance(r),wreck=appearance==="wreck",crushed=appearance==="crushed";
  const lateralRisk=["B","C"].includes(r.packageId)&&r.horizontalSpeed>2,lateralFail=["B","C"].includes(r.packageId)&&r.horizontalSpeed>5;
  const bad=pressure||thermal||wreck||crushed||over||failed||craneFail||lateralFail||r.y!==0;
  $("status").textContent=alt?"Alternative mission required":pressure?"Hull pressure limit exceeded":thermal?"Thermal limit exceeded":wreck?"MISSION FAILED — HIGH-ENERGY IMPACT":crushed?"MISSION FAILED — LANDER CRUSHED":over?"Crew load exceeds 8 g limit":failed?"Landing equipment capacity exceeded":craneFail?"Sky crane landing not completed":r.y!==0?"MISSION FAILED — TOUCHDOWN NOT COMPLETED":lateralFail?"MISSION FAILED — EXCESSIVE HORIZONTAL SPEED":unresolved?"MISSION FAILED — LANDING PROTECTION UNAVAILABLE":load>4||lateralRisk?"HARD LANDING — IMPROVEMENT REQUIRED":"LANDING SUCCESSFUL";
  $("status").dataset.tone=alt?"":bad||unresolved?"bad":load>4||lateralRisk?"":"good";
  r.missionOutcome={label:$("status").textContent,crewStatus:alt?"No landing attempted":wreck||crushed?"Crew lost":bad?"Crew protection criteria exceeded":unresolved?"Crew protection failed":load>4||lateralRisk?"Crew at risk":"Crew protection target met",impactAppearance:appearance,crashRule:"Classroom visual crash classification; wreck at total contact speed ≥40 m/s, not a measured injury threshold. B/C horizontal speed game rule: target ≤2 m/s; failure >5 m/s."};
- const rows=alt?[]:[["Vertical touchdown speed",fmt(r.verticalSpeed)+" m/s"],["Horizontal touchdown speed",fmt(r.horizontalSpeed)+" m/s"],[r.capsuleEstimate?"Estimated required crew load":"Modeled crew load",Number.isFinite(load)?fmt(load,2)+" g":"Not evaluated"],["Impact kinetic energy",fmt(r.impactKE,0)+" J"],["Crew target / limit","4 g / 8 g"],["Fuel remaining",fmt(r.fuel,1)+" kg"],["Fuel reserve (80 kg)",r.reserveMet==null?"Not evaluated":r.reserveMet?"Met":"Not met"]];
+ const rows=alt?[]:[[r.y>0?"Final vertical velocity":"Vertical touchdown speed",fmt(r.y>0?r.vy:r.verticalSpeed)+" m/s"],[r.y>0?"Final horizontal velocity":"Horizontal touchdown speed",fmt(r.y>0?r.vx:r.horizontalSpeed)+" m/s"],[r.capsuleEstimate?"Estimated required crew load":"Modeled crew load",Number.isFinite(load)?fmt(load,2)+" g":"Not evaluated"],[r.y>0?"Final kinetic energy":"Impact kinetic energy",fmt(r.y>0?.5*r.finalMass*(r.vx*r.vx+r.vy*r.vy):r.impactKE,0)+" J"],["Crew target / limit","4 g / 8 g"],["Fuel remaining",fmt(r.fuel,1)+" kg"],["Fuel reserve (80 kg)",r.reserveMet==null?"Not evaluated":r.reserveMet?"Met":"Not met"]];
  if(r.deployment||r.chuteRequested)rows.push(["Parachute",r.chuteState??"Not evaluated"]);
  if(r.packageId==="C")rows.push(["Airbag inflation",r.hardware?.bagInflation==null?"Not evaluated":fmt(r.hardware.bagInflation*100,0)+"%"]);
  if(r.packageId==="E")rows.push(["Payload released",r.crane?.released?"Yes":"No"]);
@@ -924,6 +931,8 @@ function studentSummary(r){
  if(r.chuteState==="torn"||r.chuteState==="damaged"){why.push("The canopy was "+r.chuteState+".");next.push("Examine the deployment event and dynamic pressure at that point in the flight.")}
  if(PACKAGES[r.packageId]?.chute&&!r.deployment){why.push(r.atmosphere?"Parachute did not deploy during descent.":"Parachute provided no braking in the selected environment.");if(r.packageId==="F")why.push("This package has no powered braking.");next.push("Compare the parachute commands, flight events and destination atmosphere.");}
  if(r.capsuleEstimate)why.push("Estimated stopping load uses 0.10 m of capsule deformation.");
+ if(r.hardware?.failed&&r.residualContact)why.push("Impact protection was exhausted with "+fmt(r.residualContact.speed,1)+" m/s of vertical speed remaining.");
+ if(r.y>0){why.push(r.status);next.push("Examine altitude and velocity at the end of the flight.");}
  if(lateralRisk){why.push("Horizontal touchdown speed exceeds the 2 m/s design target.");next.push("Compare horizontal velocity at launch and touchdown.");}
  
  if(r.packageId==="C"&&r.hardware?.failed)next.push("Compare airbag inflation at touchdown with the impact energy.");
