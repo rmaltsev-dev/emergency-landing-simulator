@@ -28,7 +28,7 @@ export function isothermalScenario(pressurePa,tempK,molarMass,g,label){
 export function trappistDScenario(mode,g){
  // Independent classroom sensitivity inputs inspired by published atmosphere classes, not retrieved profiles or established pressure bounds.
  // Gialluca et al. 2026 https://doi.org/10.3847/PSJ/ae6cef
- return mode==="thin"?isothermalScenario(600,280,.044,g,"Research-informed thin CO2 scenario; pressure and temperature assumed"):
+ return mode==="thin"?isothermalScenario(600,280,.044,g,"Classroom thin CO2 sensitivity scenario; pressure, temperature and composition assumed; not a published habitable profile"):
  mode==="dense"?isothermalScenario(100000,300,.028,g,"Hypothetical N2 sensitivity scenario; pressure and temperature assumed, clouds not modeled"):null;
 }
 export function localAtmosphere(atmosphere,g,y,vx,vy){
@@ -70,16 +70,16 @@ Object.assign(ENVIRONMENT_EVIDENCE,{
  Neptune:{pressurePa:null,referencePressurePa:100000,tempK:72,density:0.45,windMax:580,gas:"Hydrogen, helium, methane; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"},
  "TRAPPIST-1 b":{pressurePa:null,tempK:null,brightnessTempK:490,gas:"Bare rock favored; thin oxygen atmosphere possible in models; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
  "TRAPPIST-1 c":{pressurePa:null,tempK:null,brightnessTempK:369,gas:"Airless or thin oxygen-rich atmosphere; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
- "TRAPPIST-1 d":{...ENVIRONMENT_EVIDENCE["TRAPPIST-1 d"],equilibriumTempK:286,scenarioSource:STUDY},
+ "TRAPPIST-1 d":{...ENVIRONMENT_EVIDENCE["TRAPPIST-1 d"],scenarioSource:STUDY},
  "TRAPPIST-1 e":{pressurePa:null,tempK:null,gas:"Atmosphere unconfirmed; thick hydrogen or CO2-dominated atmospheres disfavored by observations.",source:"https://science.nasa.gov/missions/webb/nasa-webb-looks-at-earth-sized-habitable-zone-exoplanet-trappist-1-e/",scenarioSource:STUDY},
- "TRAPPIST-1 f":{pressurePa:null,tempK:null,equilibriumTempK:217.7,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
- "TRAPPIST-1 g":{pressurePa:null,tempK:null,equilibriumTempK:197.3,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
- "TRAPPIST-1 h":{pressurePa:null,tempK:null,equilibriumTempK:171.7,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 f":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 g":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 h":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
  "Kepler-10 b":{pressurePa:null,tempK:null,gas:"Highly irradiated rocky planet; atmospheric profile not established in this database.",source:"https://exoplanet.ipac.caltech.edu/overview/Kepler-10%20b"},
  "LHS 1140 b":{pressurePa:null,tempK:null,gas:"Water-rich interpretation supported; hydrogen-rich atmosphere disfavored; solid landing site unconfirmed.",source:"https://authors.library.caltech.edu/records/w3vt2-5bb83"},
- "55 Cancri e":{pressurePa:null,tempK:null,brightnessTempK:1813,gas:"Possible CO or CO2 atmosphere; probable magma ocean; solid landing conditions unconfirmed.",source:"https://www.jpl.nasa.gov/news/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"},
+ "55 Cancri e":{pressurePa:null,tempK:null,gas:"Possible CO or CO2 atmosphere; probable magma ocean; solid landing conditions unconfirmed.",source:"https://www.jpl.nasa.gov/news/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"},
  "GJ 1214 b":{pressurePa:null,tempK:null,brightnessTempK:553,gas:"Reflective high-metallicity atmosphere; cloud/haze; no confirmed solid landing site.",source:"https://science.nasa.gov/universe/exoplanets/nasas-webb-takes-closest-look-yet-at-mysterious-planet/"},
- "K2-18 b":{pressurePa:null,tempK:null,equilibriumTempK:258,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"}
+ "K2-18 b":{pressurePa:null,tempK:null,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"}
 });
 // Explicit engineering sensitivity cases, NOT retrieved climate-model profiles.
 // b/c pressures below modeled emission constraints in Gialluca et al.
@@ -95,7 +95,7 @@ export function researchScenario(world,mode,g){
  "TRAPPIST-1 h":[[100,175,.044],[10000,200,.044]]
  };
  const extra={
- "Kepler-10 b":{cases:[[10,1800,.044],[80,2500,.044]],source:"https://doi.org/10.1088/2041-8205/741/2/l30",note:"Rock-vapor sensitivity, representative SiO molar mass; pressure below 100 Pa in published lava-ocean model; local gas temperature assumed."},
+ "Kepler-10 b":{cases:[[10,1800,.044],[80,2500,.044]],source:"https://doi.org/10.1088/2041-8205/741/2/l30",note:"Rock-vapor sensitivity, representative SiO molar mass; pressure and local gas temperature are classroom assumptions inspired by a lava-ocean model; no measured pressure."},
  "55 Cancri e":{cases:[[1000,1800,.028],[100000,2000,.044]],source:"https://doi.org/10.1038/s41586-024-07432-x",note:"CO/CO2 sensitivity; pressures and local gas temperatures assumed, not retrieved; magma ocean evidence makes solid landing especially speculative."},
  "LHS 1140 b":{cases:[[100000,250,.028],[500000,280,.044]],source:"https://doi.org/10.3847/2041-8213/ad5afa",note:"N2 and CO2 sensitivity cases; 1 and 5 bar classroom scenarios, local gas temperatures assumed; ice or solid landing site hypothetical."}
  };
@@ -125,3 +125,33 @@ export const SOURCE_AUDIT=Object.freeze({
  ...Object.fromEntries(["b","c","d","e","f","g","h"].map(letter=>["TRAPPIST-1 "+letter,"NASA Webb overview supports qualitative atmospheric uncertainty; Gialluca et al. 2026 supports tenuous outgassing model classes, not exact classroom pressure/temperature pairs. Brightness/equilibrium numbers pending individual verification."])),
  "Kepler-10 b":"Specific vapor-pressure source and model range pending verification.", "55 Cancri e":"Hu et al. 2024 supports CO/CO2 atmosphere interpretation and possible magma ocean, not numerical classroom pressure or local temperature.", "LHS 1140 b":"Damiano et al. 2024 supports water-rich interpretation and disfavors H2-rich atmospheres; exact case pressures and solid site not established.", "GJ 1214 b":"NASA Webb 2023 summary supports reflective atmosphere and heavier molecules; 553 K approximate dayside emission temperature, not local air temperature.", "K2-18 b":"NASA Webb 2023 summary supports methane and CO2 inference; surface and equilibrium-temperature number not established by this check."
 });
+
+// Source audit 2026-12-01: evidence is distinct from numerical sensitivities.
+// Unverified ancillary temperature numbers omitted; no changes to trajectory inputs.
+const auditNotes={
+ Earth:"Standard sea-level training reference; exact reference citation pending audit.",
+ Mars:"NASA fact sheet: 636 Pa at mean radius, average 214 K; actual pressure varies seasonally.",
+ Titan:"Huygens measured 146700 Pa and 93.65 K at its landing site; NASA TM-20220016292 reports engineering density 5.43 kg/m³.",
+ Venus:"NASA fact sheet: 92 bar, 737 K, about 65 kg/m³. Flight density derived from ideal gas, not exact real-gas behavior.",
+ Pluto:"Order-of-magnitude pressure only, seasonal variability; exact 2015 radio reference not independently checked here.",
+ Moon:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
+ Mercury:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
+ Io:"Tenuous variable atmosphere; exact pressure not established here.",
+ Europa:"Catling and Kasting: oxygen partial pressure of order 10^-7 to 10^-8 Pa; indicative, not site-specific total pressure.",
+ Ganymede:"Catling and Kasting: oxygen partial pressure of order 10^-7 Pa; indicative, not site-specific total pressure.",
+ Jupiter:"NASA fact sheet uses radius/gravity at 1 bar, not a solid surface; ancillary weather values not independently checked here.",
+ Neptune:"NASA fact sheet uses radius/gravity at 1 bar, not a solid surface; ancillary weather values not independently checked here.",
+ "TRAPPIST-1 b":"Gillon 2026 dayside brightness 490 ±17 K; airless favored. Gialluca model O2 pressure bound ~0.01 bar; not measured pressure.",
+ "TRAPPIST-1 c":"Gillon 2026 dayside brightness 369 ±23 K; airless or tenuous O2. Gialluca model O2 pressure bound ~0.2 bar; not measured pressure.",
+ "TRAPPIST-1 d":"NASA: thick H2 disfavored; Gialluca modeled potentially habitable cases 0.05–2 bar. Our cases are independent engineering sensitivities, not exact climate solutions.",
+ "TRAPPIST-1 e":"NASA: thick H2 disfavored; Gialluca modeled potentially habitable cases 0.5–1 bar. No measured ground pressure.",
+ "TRAPPIST-1 f":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "TRAPPIST-1 g":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "TRAPPIST-1 h":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "Kepler-10 b":"Rouan 2011 lava-ocean interpretation, not a verified pressure profile; full-text pressure claim not checked.",
+ "LHS 1140 b":"Cadieux 2024 and Damiano 2024 support water-rich interpretation; N2 tentative; classroom pressures assumed.",
+ "55 Cancri e":"Hu 2024 indicates volatile atmosphere likely CO or CO2, potentially sustained by magma ocean; local pressure unknown.",
+ "GJ 1214 b":"Kempton 2023: high-metallicity atmosphere with reflective clouds/haze; dayside brightness 553 ±9 K, not ground temperature.",
+ "K2-18 b":"NASA Webb methane and CO2 observations; ocean interpretation hypothetical, no confirmed accessible solid surface."
+};
+for(const [world,note] of Object.entries(auditNotes))ENVIRONMENT_EVIDENCE[world].auditNote=note;
