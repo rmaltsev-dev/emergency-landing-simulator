@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mission Control | Final Descent</title>
+<style>
+:root{color-scheme:dark;--bg:#06111b;--panel:#102635;--line:#365363;--ink:#f5f0e5;--muted:#b4c8d4;--accent:#50e0ca;--gold:#ffc26b}[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}header{padding:18px 24px;border-bottom:1px solid var(--line)}h1{margin:4px 0;font-size:26px}#fixed .metric,#setupStats .metric,#live .metric{padding:5px 0}#results .metric{align-items:start}#results .metric b{max-width:62%;overflow-wrap:anywhere}#burnControls .two{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){#burnControls .two{grid-template-columns:1fr 1fr}}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px}small,.muted{color:var(--muted)}.kicker{color:var(--accent);letter-spacing:.14em;font-size:11px}main{max-width:1920px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(260px,320px) minmax(340px,1fr) minmax(280px,340px);gap:14px;align-items:start}section,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}label{display:block;margin:9px 0;font-size:13px}input,select,textarea,button{font:inherit;border-radius:6px;border:1px solid var(--line);padding:8px;background:#081925;color:var(--ink);max-width:100%}input,select,textarea{width:100%;margin-top:4px}input[type=checkbox]{width:auto}button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);color:#05231f;border:0}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:8px;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.metric b{text-align:right;font-variant-numeric:tabular-nums}canvas{width:100%;height:auto;background:#050e17;border-radius:8px;border:1px solid var(--line)}.notice{padding:10px;background:#172f40;border-left:3px solid var(--gold);font-size:13px;line-height:1.45}.status{font-weight:700;color:var(--gold);margin:12px 0}.trial{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}details{margin:12px 0}summary{cursor:pointer;color:var(--accent)}#error{color:#ff9b89;white-space:pre-wrap}#burnList{font-size:13px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}@media(max-width:1050px){main{grid-template-columns:300px 1fr}aside{grid-column:1/-1}}@media(max-width:700px){main{display:block}section,aside{margin-bottom:12px}}
+.mission-status-row{display:flex;align-items:center;gap:8px}.mission-status-row .status{flex:1}.pressure-failure-icon{width:40px;height:34px;flex:none}main{width:100%;max-width:1600px;grid-template-columns:minmax(240px,290px) minmax(0,1fr) minmax(270px,320px)}main>*{min-width:0}.notice{overflow-wrap:anywhere}#summaryResults .metric b{max-width:55%;overflow-wrap:anywhere}#nextSteps p{margin:6px 0}#trials{max-height:180px;overflow:auto}.trial button{width:100%;text-align:left;font-size:12px}#worldResearch{font-size:12px}#status{font-size:16px}#status[data-tone="good"]{color:var(--accent)}#status[data-tone="bad"]{color:#ff9b89}@media(max-width:1050px){main{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}}@media(max-width:700px){main{display:block}}  .crew-display{display:flex;gap:10px;margin:10px 0}.crew-display svg{width:36px;height:42px;color:#50e0ca}.crew-display[data-state="lost"] svg,.crew-display[data-state="bad"] svg{color:#ff9385}.crew-display[data-state="caution"] svg{color:#ffc26b}progress{width:100%;height:12px;accent-color:var(--accent)}#loadGauge{accent-color:var(--gold)}#liveEvents{font-size:12px;max-height:130px;overflow:auto}#liveEvents div{padding:5px 0;border-bottom:1px solid var(--line)}#view{aspect-ratio:800/420}#run{font-size:17px;padding:12px 18px} #burnList .burn-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}#burnList .burn-remove{width:auto;flex:none;padding:3px 8px;font-size:11px}#burnList .direction-dial{width:96px;height:96px;touch-action:none;cursor:crosshair;display:block;margin:4px auto;border-radius:50%;border:1px solid var(--line);background:#081925}#burnList .direction-dial:focus-visible{outline:2px solid var(--accent)}#burnList .angle-field{max-width:145px}#burnList .two{align-items:start}@media(max-width:700px){#burnList .two{grid-template-columns:1fr 1fr}}#burnList .burn-heading>.burn-remove{width:auto!important;min-width:0;flex:0 0 auto;padding:4px 9px}#burnList .direction-dial{max-width:100%;height:auto;aspect-ratio:1} .history-card{border:1px solid var(--line);border-radius:6px;padding:9px;margin:8px 0;background:#0b1e2a}.history-card>summary{font-size:13px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}.history-card>summary[data-tone="bad"]{color:#ff8f77}.history-card>summary[data-tone="good"]{color:#50e0ca}.history-body{padding-top:10px;font-size:12px}.history-body .metric{font-size:12px;padding:5px 0}.history-body .metric b{max-width:62%;overflow-wrap:anywhere}.history-body p{line-height:1.45;color:var(--muted)}.history-body details{margin-top:8px}#landingControls{margin:14px 0;border:1px solid var(--line);border-radius:8px;padding:12px;background:#0c202e}#landingControls .command-heading{margin:0 0 6px;color:var(--accent);font-size:17px}#commandHint{font-size:12px;margin-bottom:10px}#landingControls .notice{margin:8px 0}#landingControls .notice h3{margin:0 0 6px}#landingControls #burnControls h3{margin:12px 0 6px}#landingControls #noBurnControls,#chuteUnavailable{font-size:13px;margin:8px 0}.altitude-entry{display:flex;align-items:center;gap:6px;margin-top:4px}.altitude-entry input{flex:1;min-width:0;margin:0}.altitude-entry button{flex:0 0 40px;font-size:18px;line-height:1.2}.altitude-entry+small{display:block;margin-top:4px}</style></head><body><header><div class="kicker">MISSION RECOVERY // EMERGENCY LANDING</div><h1>STUDENT MISSION SIMULATOR — FINAL DESCENT</h1><div class="muted">Development preview • Predict → test → evidence → revise</div><p class="muted">TEACHER PREVIEW • 28</p></header>
+<main><section><h2>01 / Mission setup</h2><label>Destination<select id="world"></select></label><div id="worldInfo" class="notice"></div><details><summary>Destination research and sources</summary><div id="worldResearch" class="notice"></div></details><label>Landing package<select id="pkg"></select></label><div id="massInfo" class="notice"></div><div id="setupStats"></div><details><summary>Equipment construction and provisional limits</summary><div id="equipmentSpecs" class="notice"></div></details>
+<h3>Spacecraft specifications</h3><div id="fixed"></div>
+<h3>Atmospheric conditions</h3><div id="airSummary" class="notice"></div><select id="atm" hidden style="display:none"><option value="vacuum">Vacuum</option><option value="preset">Reference</option><option value="baseline">Baseline</option></select>
+<div id="air" hidden style="display:none"><details id="advancedAir"><summary>Advanced atmosphere settings</summary><div class="two"><label>Surface density (kg/m³)<input id="rho" type="number" min="0" step="any" value="0.02"></label><label>Scale height (m)<input id="scale" type="number" min="1" step="any" value="11000"></label></div><label>Horizontal wind (m/s; positive = right)<input id="wind" type="number" min="-100" max="100" step="any" value="0"></label><label>Body Cd × area (m²)<input id="body" type="number" min="0" step="any" value="12"></label><label>Source / justification<textarea id="airSource" rows="2" placeholder="Cite source or label hypothetical assumptions"></textarea></label></details></div>
+</section>
+<section><h2>02 / Flight control</h2><div id="replayLabel" class="notice">Preview of selected setup — run a mission to record a trial.</div><canvas id="view" width="800" height="420" aria-label="Descent trajectory and spacecraft position"></canvas><div class="row" style="margin-top:10px"><button id="run" class="primary">RUN MISSION</button><button id="pause" disabled>Pause replay</button><button id="reset">Rewind replay</button><button id="newTrial" type="button">New trial</button></div><label>Replay speed<select id="speed"><option value="5">5×</option><option value="10" selected>10×</option><option value="20">20×</option><option value="100">100×</option></select></label><div id="error" role="alert"></div><div id="landingControls"><h3 class="command-heading">Landing commands</h3><div id="commandHint" class="muted"></div><div id="chuteBox" class="notice" hidden><h3>Parachute deployment</h3><label><input type="checkbox" id="chute"> Deploy parachute during descent</label><label>Deployment altitude above surface (m)<span class="altitude-entry"><button type="button" aria-label="Decrease altitude" data-altitude="chuteAt" data-delta="-1">−</button><input id="chuteAt" type="number" step="1" inputmode="decimal" min="0" max="2000" value="1500"><button type="button" aria-label="Increase altitude" data-altitude="chuteAt" data-delta="1">+</button></span><small>Type an altitude (0–2000 m), or use − / + to adjust by 1 m.</small></label><input id="chuteCd" type="hidden" value="1.5"><small>Choose when the canopy opens. Inflation takes 2 seconds. Opening under excessive aerodynamic load can damage or tear the canopy.</small></div><div id="craneControls" class="notice" hidden><h3>Sky crane activation</h3><label>Sky crane capture altitude (m)<span class="altitude-entry"><button type="button" aria-label="Decrease altitude" data-altitude="craneAt" data-delta="-1">−</button><input id="craneAt" type="number" step="1" inputmode="decimal" min="1" max="20" value="10"><button type="button" aria-label="Increase altitude" data-altitude="craneAt" data-delta="1">+</button></span><small>Type an altitude (1–20 m), or use − / + to adjust by 1 m.</small></label><small>Use burns to reach this altitude or below with both speeds within 0.5 m/s. Automatic controlled lowering and departure then use remaining fuel. </small></div><div id="bagControls" class="notice" hidden><h3>Airbag deployment</h3><label>Airbag deployment altitude (m)<span class="altitude-entry"><button type="button" aria-label="Decrease altitude" data-altitude="bagAt" data-delta="-1">−</button><input id="bagAt" type="number" step="1" inputmode="decimal" min="0" max="2000" value="100"><button type="button" aria-label="Increase altitude" data-altitude="bagAt" data-delta="1">+</button></span><small>Type an altitude (0–2000 m), or use − / + to adjust by 1 m.</small></label><small>Inflation takes 1 s. Gas compression increases pressure and support force; late inflation reduces capacity. </small></div><div id="burnControls"><h3>Rocket burn plan</h3><small>Edit commands directly. Run Mission uses every burn below automatically. Teal arrow = applied force; orange flame = opposite exhaust. 0° right, 90° up, 180° left, 270° down. Burns cannot overlap.</small><div id="burnList"></div><div class="row"><button id="add">+ Add burn</button><button id="clear">Clear all burns</button></div></div><p id="noBurnControls" hidden class="muted">This landing package has no powered braking.</p><p id="chuteUnavailable" class="muted" hidden>Parachute unavailable: this destination has no usable atmosphere for aerodynamic braking.</p></div><div id="crewOutcome" hidden class="notice"><h3>Crew g-load — mission outcome</h3><canvas id="crewGraph" width="760" height="280" aria-label="Crew support load versus flight time, with 4 g target and 8 g limit"></canvas><div class="row" style="font-size:13px;margin:8px 0"><span style="color:#50e0ca">━ Flight g-load</span><span style="color:#ffc26b">┄ 4 g target</span><span style="color:#ff8f77">┄ 8 g limit</span></div><div id="crewTimeline" style="font-size:12px;display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0"></div><div id="contactPlot" hidden><h3>Touchdown g-load</h3><canvas id="contactGraph" width="760" height="240" aria-label="Modeled compression load versus milliseconds after touchdown"></canvas><div id="contactLegend" class="muted"></div></div><div id="crewOutcomeStats"></div><small>Flight g-load and touchdown g-load are reported separately.</small></div><details id="instrumentPanel"><summary>Mission analysis — graphs and flight data</summary><label>Trial<select id="graphTrial"></select></label><label>Measurement<select id="graphKind"></select></label><canvas id="scienceGraph" width="760" height="310" aria-label="Selected flight measurement versus time"></canvas><div id="graphLegend" class="muted"></div><p class="muted">Sampled flight history, not peak impact shock. Dashed vertical lines mark recorded events. Mechanical energy is instantaneous spacecraft energy, not a closed-system energy balance. Sky crane separated-body energy and drag are omitted.</p><div id="graphEvents"></div><div class="row"><button id="flightCSV" disabled>Download flight data (CSV)</button><button id="eventCSV" disabled>Download event data (CSV)</button></div></details><details><summary>Optional trial notes</summary><label>Team name<input id="team" maxlength="100"></label><label>Prediction (before run)<textarea id="prediction" rows="2"></textarea></label><label>Revision / explanation<textarea id="notes" rows="3"></textarea></label><button id="saveNotes" disabled>Save revision to latest trial</button></details></section>
+<aside><h2>03 / Mission control</h2><div id="crewDisplay" class="crew-display" aria-label="Four crew members"></div><div id="crewCaption" class="muted">Crew aboard • awaiting launch</div><label>Fuel remaining <progress id="fuelGauge" max="800" value="800"></progress></label><label>Modeled flight load <progress id="loadGauge" max="8" value="0"></progress></label><div id="live"></div><h3>Flight events</h3><div id="liveEvents" aria-live="off"></div><div id="burnExecution" hidden></div><h3>Mission debrief</h3><div class="mission-status-row"><svg id="pressureFailureIcon" hidden class="pressure-failure-icon" viewBox="0 0 48 40" role="img" aria-label="Illustrative crushed lander" xmlns="http://www.w3.org/2000/svg"><title>Hull pressure limit exceeded — illustrative damage</title><path d="M10 30 L15 23 L12 18 L21 14 L27 17 L34 14 L37 23 L34 30Z" fill="#a6b5be" stroke="#ffc26b" stroke-width="1.5"/><path d="M17 21 L23 19 L29 23 L33 19 M23 19 L21 26 L28 30" fill="none" stroke="#233c4a" stroke-width="2"/><path d="M15 28 L7 34 H17 M34 28 L42 34 H32 M6 10 L15 16 M42 10 L33 16 M24 2 V11" stroke="#ff8f77" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M10 16 H15 V11 M33 11 V16 H38 M20 7 L24 11 L28 7" stroke="#ff8f77" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div id="status" class="status" aria-live="polite">Awaiting mission</div></div><div id="summaryResults"></div><div id="nextSteps" class="notice" hidden></div><details id="technicalResults" hidden><summary>Detailed scientific results</summary><div id="results"></div></details><h3>Trial history</h3><div id="trials"></div><div class="row"><button id="export" disabled>Save mission evidence (JSON)</button><button id="csv" disabled>Export comparison (CSV)</button></div></aside></main>
+<script type="module">
+// Approximate classroom scenarios, not measured site-specific atmosphere profiles.
+// Density and scale height are rounded illustrative inputs; body CdA and chute Cd are engineering assumptions.
+const ATMOSPHERES = {
+ Earth:{rho0:1.225,scaleHeight:8500,label:"Earth-like training approximation"},
+ Mars:{rho0:0.020,scaleHeight:11000,label:"Thin Mars atmosphere approximation"},
+ Titan:{rho0:5.3,scaleHeight:20000,label:"Dense Titan atmosphere approximation"},
+ Venus:{rho0:65,scaleHeight:15000,label:"Dense Venus atmosphere approximation; heat and pressure survival not modeled"}
+};
+const HYPOTHETICAL = {
+ thin:{rho0:.02,scaleHeight:11000,label:"Hypothetical thin atmosphere (not observed)"},
+ dense:{rho0:1.225,scaleHeight:8500,label:"Hypothetical dense atmosphere (not observed)"}
+};
+const CHUTE_RULE = Object.freeze({inflationTime:2,damagePressure:3000,failurePressure:6000,damageForce:250000,failureForce:500000,area:200});
+// Fictional classroom canopy strength and inflation parameters, not a certified parachute rating.
+
+// Published reference conditions, separate from rounded flight-model inputs.
+const ENVIRONMENT_EVIDENCE={
+ Earth:{pressurePa:101325,tempK:288,gas:"N2/O2",entryKm:120,source:"https://atmos.nmsu.edu/education_and_outreach/encyclopedia/atmospheric_parameters.htm"},
+ Mars:{pressurePa:636,tempK:214,gas:"CO2",entryKm:120,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"},
+ Titan:{pressurePa:146700,tempK:93.65,gas:"N2/methane",entryKm:800,source:"https://doi.org/10.1038/nature04314"},
+ Venus:{pressurePa:9200000,tempK:737,gas:"CO2",entryKm:130,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"},
+ "TRAPPIST-1 d":{pressurePa:null,tempK:null,gas:"Unknown; thin secondary atmosphere, cloudy atmosphere or airless surface remain possible",source:"https://science.nasa.gov/missions/webb/webb-narrows-atmospheric-possibilities-for-earth-sized-exoplanet-trappist-1-d/"}
+};
+function isothermalScenario(pressurePa,tempK,molarMass,g,label){
+ const R=8.314462618;
+ return {rho0:pressurePa*molarMass/(R*tempK),scaleHeight:R*tempK/(molarMass*g),pressurePa,tempK,molarMass,label};
+}
+function trappistDScenario(mode,g){
+ // Independent classroom sensitivity inputs inspired by published atmosphere classes, not retrieved profiles or established pressure bounds.
+ // Gialluca et al. 2026 https://doi.org/10.3847/PSJ/ae6cef
+ return mode==="thin"?isothermalScenario(600,280,.044,g,"Classroom thin CO2 sensitivity scenario; pressure, temperature and composition assumed; not a published habitable profile"):
+ mode==="dense"?isothermalScenario(100000,300,.028,g,"Hypothetical N2 sensitivity scenario; pressure and temperature assumed, clouds not modeled"):null;
+}
+function localAtmosphere(atmosphere,g,y,vx,vy){
+ if(!atmosphere)return {pressurePa:0,density:0,dynamicPressure:0};
+ const density=atmosphere.rho0*Math.exp(-Math.max(0,y)/atmosphere.scaleHeight);
+ return {pressurePa:density*g*atmosphere.scaleHeight,density,dynamicPressure:.5*density*((vx-(atmosphere.windX??0))**2+vy**2)};
+}
+
+// Reference profiles use a common pressure-temperature-composition basis,
+// with density and scale height derived using the selected classroom gravity.
+const REFERENCE_PROFILES=Object.freeze({
+ Pluto:{pressurePa:1.3,tempK:40,molarMass:.028,kind:"New Horizons based near-surface estimate; seasonally variable",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"},
+ Earth:{pressurePa:101325,tempK:288.15,molarMass:.0289644,kind:"standard atmosphere",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"},
+ Mars:{pressurePa:636,tempK:214,molarMass:.04349,kind:"published mean reference; site and season vary",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html?level=1"},
+ Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,densityReference:5.43,kind:"Huygens pressure and temperature; NASA near-surface engineering density; effective exponential scale height",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
+ Venus:{pressurePa:9200000,tempK:737,molarMass:.04345,kind:"rounded planetary reference; ideal-gas approximation at high pressure",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"}
+});
+function referenceProfile(world,g){
+ const r=REFERENCE_PROFILES[world];if(!r)return null;
+ const p={...r,...isothermalScenario(r.pressurePa,r.tempK,r.molarMass,g,r.kind),source:r.source};if(r.densityReference){p.rho0=r.densityReference;p.scaleHeight=r.pressurePa/(p.rho0*g);}return p;
+}
+function atmosphereOptions(world,g){
+ if(REFERENCE_PROFILES[world])return {preset:referenceProfile(world,g)};
+ if(world==="TRAPPIST-1 d")return {thin:trappistDScenario("thin",g),dense:trappistDScenario("dense",g)};
+ return {};
+}
+
+const RARE_SOURCE="https://assets.cambridge.org/97805218/44123/excerpt/9780521844123_excerpt.pdf";
+const STUDY="https://doi.org/10.3847/PSJ/ae6cef";
+const WEBB="https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/";
+const BC="https://www.nature.com/articles/s41550-026-02806-9";
+Object.assign(ENVIRONMENT_EVIDENCE,{
+ Pluto:{pressurePa:1.3,tempK:null,gas:"Nitrogen-dominated; approximate reference pressure, seasonally variable. NASA surface temperature range 24–38 K is not a local air temperature profile. Near-surface gas temperature assumed 40 K for the terminal descent profile.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html?level=1"},
+ Moon:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; no conventional parachute braking.",source:RARE_SOURCE},
+ Mercury:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; extreme surface temperature variation.",source:RARE_SOURCE},
+ Io:{pressurePa:null,tempK:null,gas:"Tenuous variable sulfur dioxide atmosphere; vacuum drag approximation.",source:"https://science.nasa.gov/jupiter/moons/io/"},
+ Europa:{pressurePa:1e-7,tempK:null,gas:"Order-of-magnitude oxygen exosphere pressure; icy surface; not a collisional drag profile.",source:RARE_SOURCE},
+ Ganymede:{pressurePa:1e-7,tempK:null,gas:"Order-of-magnitude oxygen exosphere pressure; icy surface; not a collisional drag profile.",source:RARE_SOURCE},
+ Jupiter:{pressurePa:null,referencePressurePa:100000,tempK:165,density:0.16,windMax:150,gas:"Hydrogen and helium; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"},
+ Neptune:{pressurePa:null,referencePressurePa:100000,tempK:72,density:0.45,windMax:580,gas:"Hydrogen, helium, methane; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"},
+ "TRAPPIST-1 b":{pressurePa:null,tempK:null,brightnessTempK:490,gas:"Bare rock favored; thin oxygen atmosphere possible in models; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
+ "TRAPPIST-1 c":{pressurePa:null,tempK:null,brightnessTempK:369,gas:"Airless or thin oxygen-rich atmosphere; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
+ "TRAPPIST-1 d":{...ENVIRONMENT_EVIDENCE["TRAPPIST-1 d"],scenarioSource:STUDY},
+ "TRAPPIST-1 e":{pressurePa:null,tempK:null,gas:"Atmosphere unconfirmed; thick hydrogen or CO2-dominated atmospheres disfavored by observations.",source:"https://science.nasa.gov/missions/webb/nasa-webb-looks-at-earth-sized-habitable-zone-exoplanet-trappist-1-e/",scenarioSource:STUDY},
+ "TRAPPIST-1 f":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 g":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "TRAPPIST-1 h":{pressurePa:null,tempK:null,gas:"Unconfirmed atmosphere; published outgassing models exist.",source:WEBB,scenarioSource:STUDY},
+ "Kepler-10 b":{pressurePa:null,tempK:null,gas:"Highly irradiated rocky planet; atmospheric profile not established in this database.",source:"https://exoplanet.ipac.caltech.edu/overview/Kepler-10%20b"},
+ "LHS 1140 b":{pressurePa:null,tempK:null,gas:"Water-rich interpretation supported; hydrogen-rich atmosphere disfavored; solid landing site unconfirmed.",source:"https://authors.library.caltech.edu/records/w3vt2-5bb83"},
+ "55 Cancri e":{pressurePa:null,tempK:null,gas:"Possible CO or CO2 atmosphere; probable magma ocean; solid landing conditions unconfirmed.",source:"https://www.jpl.nasa.gov/news/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"},
+ "GJ 1214 b":{pressurePa:null,tempK:null,brightnessTempK:553,gas:"Reflective high-metallicity atmosphere; cloud/haze; no confirmed solid landing site.",source:"https://science.nasa.gov/universe/exoplanets/nasas-webb-takes-closest-look-yet-at-mysterious-planet/"},
+ "K2-18 b":{pressurePa:null,tempK:null,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"}
+});
+// Explicit engineering sensitivity cases, NOT retrieved climate-model profiles.
+// b/c pressures below modeled emission constraints in Gialluca et al.
+function researchScenario(world,mode,g){
+ if(!["thin","dense"].includes(mode))return null;
+ if(world==="TRAPPIST-1 d"){const p=trappistDScenario(mode,g);return {...p,source:STUDY};}
+ const cases={
+ "TRAPPIST-1 b":[[100,490,.032],[800,490,.032]],
+ "TRAPPIST-1 c":[[100,369,.032],[10000,369,.032]],
+ "TRAPPIST-1 e":[[1000,250,.044],[75000,280,.028]],
+ "TRAPPIST-1 f":[[100,220,.044],[50000,250,.044]],
+ "TRAPPIST-1 g":[[100,200,.044],[50000,240,.044]],
+ "TRAPPIST-1 h":[[100,175,.044],[10000,200,.044]]
+ };
+ const extra={
+ "Kepler-10 b":{cases:[[10,1800,.044],[80,2500,.044]],source:"https://doi.org/10.1088/2041-8205/741/2/l30",note:"Rock-vapor sensitivity, representative SiO molar mass; pressure and local gas temperature are classroom assumptions inspired by a lava-ocean model; no measured pressure."},
+ "55 Cancri e":{cases:[[1000,1800,.028],[100000,2000,.044]],source:"https://doi.org/10.1038/s41586-024-07432-x",note:"CO/CO2 sensitivity; pressures and local gas temperatures assumed, not retrieved; magma ocean evidence makes solid landing especially speculative."},
+ "LHS 1140 b":{cases:[[100000,250,.028],[500000,280,.044]],source:"https://doi.org/10.3847/2041-8213/ad5afa",note:"N2 and CO2 sensitivity cases; 1 and 5 bar classroom scenarios, local gas temperatures assumed; ice or solid landing site hypothetical."}
+ };
+ const x=extra[world];if(x){const [p,t,m]=x.cases[mode==="thin"?0:1];return {...isothermalScenario(p,t,m,g,x.note),source:x.source};}
+ const c=cases[world];if(!c)return null;
+ const [p,t,m]=c[mode==="thin"?0:1];
+ return {...isothermalScenario(p,t,m,g,"Research-informed sensitivity case; pressure, gas and local temperature assumed independently, not an exact published climate solution"),source:STUDY};
+}
+
+// Compatibility note does not claim observed surface conditions.
+function missionFeasibility(world){
+ if(world.surface==="none")return {kind:"alternative",reason:"No conventional solid landing surface.",next:"Propose atmospheric recovery or rendezvous above a defined pressure level; this simulator does not model that trajectory."};
+ if(world.surface==="unconfirmed")return {kind:"alternative",reason:"No confirmed accessible solid surface.",next:"Propose atmospheric recovery or orbital rendezvous; state the unknown depth and pressure of any interface."};
+ if(world.surface==="hypothetical")return {kind:"conditional",reason:"Solid landing site and local environmental conditions are assumptions.",next:"Justify the assumed site and compare at least two environmental cases."};
+ return {kind:"surface",reason:"Solid surface exists; local terrain not resolved.",next:"Evaluate the landing package."};
+}
+
+// Audit 2026-12-01: source scope, not a certification of all legacy evidence fields.
+// Source audit 2026-12-01: evidence is distinct from numerical sensitivities.
+// Unverified ancillary temperature numbers omitted; no changes to trajectory inputs.
+const SOURCE_AUDIT=Object.freeze({
+ Earth:"Standard sea-level training reference; exact reference citation pending audit.",
+ Mars:"NASA fact sheet: 636 Pa at mean radius, average 214 K; actual pressure varies seasonally.",
+ Titan:"Huygens measured 146700 Pa and 93.65 K at its landing site; NASA TM-20220016292 reports engineering density 5.43 kg/m³.",
+ Venus:"NASA fact sheet: 92 bar, 737 K, about 65 kg/m³. Flight density derived from ideal gas, not exact real-gas behavior.",
+ Pluto:"NASA fact sheet 1.3 Pa; New Horizons near-surface temperature approximately 40 K (https://ntrs.nasa.gov/api/citations/20180007811/downloads/20180007811.pdf). Isothermal approximation; seasonal variability.",
+ Moon:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
+ Mercury:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
+ Io:"Tenuous variable atmosphere; exact pressure not established here.",
+ Europa:"Catling and Kasting: oxygen partial pressure of order 10^-7 to 10^-8 Pa; indicative, not site-specific total pressure.",
+ Ganymede:"Catling and Kasting: oxygen partial pressure of order 10^-7 Pa; indicative, not site-specific total pressure.",
+ Jupiter:"NASA fact sheet uses radius/gravity at 1 bar, not a solid surface; ancillary weather values not independently checked here.",
+ Neptune:"NASA fact sheet uses radius/gravity at 1 bar, not a solid surface; ancillary weather values not independently checked here.",
+ "TRAPPIST-1 b":"Gillon 2026 dayside brightness 490 ±17 K; airless favored. Gialluca model O2 pressure bound ~0.01 bar; not measured pressure.",
+ "TRAPPIST-1 c":"Gillon 2026 dayside brightness 369 ±23 K; airless or tenuous O2. Gialluca model O2 pressure bound ~0.2 bar; not measured pressure.",
+ "TRAPPIST-1 d":"NASA: thick H2 disfavored; Gialluca modeled potentially habitable cases 0.05–2 bar. Our cases are independent engineering sensitivities, not exact climate solutions.",
+ "TRAPPIST-1 e":"NASA: thick H2 disfavored; Gialluca modeled potentially habitable cases 0.5–1 bar. No measured ground pressure.",
+ "TRAPPIST-1 f":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "TRAPPIST-1 g":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "TRAPPIST-1 h":"Gialluca modeled outgassed atmospheres; no measured local pressure or temperature.",
+ "Kepler-10 b":"Rouan 2011 lava-ocean interpretation, not a verified pressure profile; full-text pressure claim not checked.",
+ "LHS 1140 b":"Cadieux 2024 and Damiano 2024 support water-rich interpretation; N2 tentative; classroom pressures assumed.",
+ "55 Cancri e":"Hu 2024 indicates volatile atmosphere likely CO or CO2, potentially sustained by magma ocean; local pressure unknown.",
+ "GJ 1214 b":"Kempton 2023: high-metallicity atmosphere with reflective clouds/haze; dayside brightness 553 ±9 K, not ground temperature.",
+ "K2-18 b":"NASA Webb methane and CO2 observations; ocean interpretation hypothetical, no confirmed accessible solid surface."
+});
+for(const [world,note] of Object.entries(SOURCE_AUDIT))ENVIRONMENT_EVIDENCE[world].auditNote=note;
+
+ // Fixed classroom radiative boundary conditions for terminal descent.
+ // Effective radiation bath, NOT measured air temperature; site/illumination assumptions.
+ const RADIATIVE_CASES=Object.freeze({Earth:288,Mars:210,Titan:94,Venus:737,Pluto:40,Moon:250,Mercury:440,Io:110,Europa:100,Ganymede:110,"TRAPPIST-1 b":490,"TRAPPIST-1 c":369,"TRAPPIST-1 d":280,"TRAPPIST-1 e":250,"TRAPPIST-1 f":220,"TRAPPIST-1 g":200,"TRAPPIST-1 h":175,"Kepler-10 b":1800,"55 Cancri e":1800,"LHS 1140 b":250});
+ function landingBoundary(world,g,mode="preset",atmosphere=null){
+  const radiativeK=RADIATIVE_CASES[world];if(!Number.isFinite(radiativeK))return null;
+  const profile=atmosphere??referenceProfile(world,g)??researchScenario(world,"thin",g);
+  return {profile,radiativeK,pressurePa:profile?.pressurePa??ENVIRONMENT_EVIDENCE[world]?.pressurePa??0,airTempK:profile?.tempK??null,basis:"Fixed classroom effective radiative temperature; assumed site and illumination, not measured local air temperature. No-drag controls retain reference thermal and pressure exposure.",mode};
+ }
+
+// Classroom mass/radius inputs transcribed from Choose Your World.
+// Calculated g is not a measured surface value. Atmosphere labels are qualitative, not drag parameters.
+const SOURCE = "https://docs.google.com/presentation/d/1u7OtbralQYeA0qI9qFVE3JDFsKcayDcIDdmGxDZMA74/edit";
+const WORLDS = [
+  {
+    "name": "Pluto",
+    "massEarth": 0.0022,
+    "radiusEarth": 0.187,
+    "surface": "solid",
+    "atmosphere": "extremely thin nitrogen atmosphere",
+    "g": 0.6171752123309218
+  },
+  {
+    "name": "Moon",
+    "massEarth": 0.0123,
+    "radiusEarth": 0.2727,
+    "surface": "solid",
+    "atmosphere": "vacuum",
+    "g": 1.6225714980738999
+  },
+  {
+    "name": "Mercury",
+    "massEarth": 0.0553,
+    "radiusEarth": 0.383,
+    "surface": "solid",
+    "atmosphere": "vacuum",
+    "g": 3.6982527660560773
+  },
+  {
+    "name": "Mars",
+    "massEarth": 0.107,
+    "radiusEarth": 0.532,
+    "surface": "solid",
+    "atmosphere": "thin atmosphere",
+    "g": 3.708766747696308
+  },
+  {
+    "name": "Venus",
+    "massEarth": 0.815,
+    "radiusEarth": 0.949,
+    "surface": "solid",
+    "atmosphere": "dense atmosphere",
+    "g": 8.877571754861476
+  },
+  {
+    "name": "Titan",
+    "massEarth": 0.0225,
+    "radiusEarth": 0.404,
+    "surface": "solid",
+    "atmosphere": "dense atmosphere",
+    "g": 1.352349034408391
+  },
+  {
+    "name": "Io",
+    "massEarth": 0.015,
+    "radiusEarth": 0.286,
+    "surface": "solid",
+    "atmosphere": "vacuum approximation",
+    "g": 1.7989877255611526
+  },
+  {
+    "name": "Europa",
+    "massEarth": 0.00804,
+    "radiusEarth": 0.245,
+    "surface": "solid",
+    "atmosphere": "vacuum approximation",
+    "g": 1.3139925031236988
+  },
+  {
+    "name": "Ganymede",
+    "massEarth": 0.0248,
+    "radiusEarth": 0.413,
+    "surface": "solid",
+    "atmosphere": "vacuum approximation",
+    "g": 1.4263318656965804
+  },
+  {
+    "name": "Jupiter",
+    "massEarth": 317.8,
+    "radiusEarth": 11.21,
+    "surface": "none",
+    "atmosphere": "atmospheric reference",
+    "g": 24.80913801157212
+  },
+  {
+    "name": "Neptune",
+    "massEarth": 17.1,
+    "radiusEarth": 3.88,
+    "surface": "none",
+    "atmosphere": "atmospheric reference",
+    "g": 11.14298809650335
+  },
+  {
+    "name": "TRAPPIST-1 h",
+    "massEarth": 0.326,
+    "radiusEarth": 0.755,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 5.610385509407482
+  },
+  {
+    "name": "TRAPPIST-1 d",
+    "massEarth": 0.388,
+    "radiusEarth": 0.788,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 6.129828132649643
+  },
+  {
+    "name": "TRAPPIST-1 e",
+    "massEarth": 0.692,
+    "radiusEarth": 0.92,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 8.020463137996218
+  },
+  {
+    "name": "TRAPPIST-1 f",
+    "massEarth": 1.039,
+    "radiusEarth": 1.045,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 9.333659943682608
+  },
+  {
+    "name": "TRAPPIST-1 g",
+    "massEarth": 1.321,
+    "radiusEarth": 1.129,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 10.16679206145103
+  },
+  {
+    "name": "TRAPPIST-1 c",
+    "massEarth": 1.308,
+    "radiusEarth": 1.097,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 10.662609304068694
+  },
+  {
+    "name": "TRAPPIST-1 b",
+    "massEarth": 1.374,
+    "radiusEarth": 1.116,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 10.822493929934094
+  },
+  {
+    "name": "Kepler-10 b",
+    "massEarth": 3.24,
+    "radiusEarth": 1.47,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 14.708871303623495
+  },
+  {
+    "name": "LHS 1140 b",
+    "massEarth": 5.6,
+    "radiusEarth": 1.73,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 18.355441210865713
+  },
+  {
+    "name": "55 Cancri e",
+    "massEarth": 7.99,
+    "radiusEarth": 1.875,
+    "surface": "hypothetical",
+    "atmosphere": "unknown",
+    "g": 22.295296
+  },
+  {
+    "name": "GJ 1214 b",
+    "massEarth": 8.41,
+    "radiusEarth": 2.73,
+    "surface": "unconfirmed",
+    "atmosphere": "atmosphere-bearing",
+    "g": 11.069798333534598
+  },
+  {
+    "name": "K2-18 b",
+    "massEarth": 8.92,
+    "radiusEarth": 2.37,
+    "surface": "unconfirmed",
+    "atmosphere": "atmosphere-bearing",
+    "g": 15.578913635635315
+  }
+];
+const EARTH = {name:"Earth",massEarth:1,radiusEarth:1,g:9.81,surface:"solid",atmosphere:"atmosphere-bearing"};
+
+// Fictional classroom hardware ratings, not certified specifications.
+const IMPACT_HARDWARE=Object.freeze({
+ A:{name:"Landing legs",stroke:.6,maxForce:300000,failure:"legs buckled"},
+ C:{name:"Airbags",stroke:1.5,maxForce:180000,failure:"airbags bottomed out / rupture risk",inflationTime:1},
+ D:{name:"Crush structure",stroke:.8,maxForce:220000,failure:"crush structure bottomed out"},
+ F:{name:"Capsule crush structure",stroke:.8,maxForce:220000,failure:"capsule crush structure bottomed out"}
+});
+function assessImpact({packageId,mass,g,verticalSpeed,horizontalSpeed,bagInflation=1}){
+ const hw=IMPACT_HARDWARE[packageId];if(!hw)return null;
+ const fraction=packageId==="C"?Math.max(0,Math.min(1,bagInflation)):1;
+ const stroke=hw.stroke*fraction,forceLimit=hw.maxForce*fraction;
+ const ke=.5*mass*verticalSpeed**2,weight=mass*g;
+ const maxNetWork=Math.max(0,forceLimit-weight)*stroke;
+ const residualEnergy=Math.max(0,ke-(forceLimit-weight)*stroke);
+ const failed=stroke<=0||forceLimit<=weight||residualEnergy>1e-6;
+ const requiredForce=stroke>0?weight+ke/stroke:null;
+ return {name:hw.name,state:failed?(fraction===0?"airbags not inflated":hw.failure):"within provisional capacity",failed,stroke,forceLimit,requiredForce,verticalEnergy:ke,netEnergyCapacity:maxNetWork,residualEnergy,residualSpeed:Math.sqrt(2*residualEnergy/mass),bagInflation:packageId==="C"?fraction:null,horizontalSpeed,modeledSupportForce:failed?forceLimit:requiredForce,postBottomingLoad:null};
+}
+
+// Sequential constant-support-force contact. All strokes and capacities are classroom assumptions.
+// Vertical work and horizontal friction are accounted independently with simultaneous timing.
+function sequentialImpact({packageId,mass,g,verticalSpeed,horizontalSpeed,contactSpec,g0=9.81}){
+ const hw=IMPACT_HARDWARE[packageId],weight=mass*g,initialV=verticalSpeed,initialH=horizontalSpeed;
+ let v=initialV,u=initialH,elapsed=0,slide=0,compression=0,work=0,frictionWork=0,peakG=0,peakLateral=0,failed=false,above8=0,above4=0;
+ const stages=[];
+ function stage(name,stroke,normal){
+  const a=normal/mass-g,vin=v,uin=u;
+  const out=Math.sqrt(Math.max(0,v*v-2*a*stroke));
+  const duration=vin+out>0?2*stroke/(vin+out):0;
+  const lateral=contactSpec.mu*normal,ax=lateral/mass;
+  const moving=ax>0?Math.min(duration,u/ax):duration;
+  const dx=u*moving-.5*ax*moving*moving;
+  u=Math.max(0,u-ax*moving);v=out;
+  const load=Math.hypot(normal,uin>0&&moving>0?lateral:0)/(mass*g0);
+  const verticalG=normal/(mass*g0);
+  peakG=Math.max(peakG,load);peakLateral=Math.max(peakLateral,moving>0?lateral:0);
+  above8+=(verticalG>8?duration:load>8?moving:0);above4+=(verticalG>4?duration:load>4?moving:0);
+  stages.push({name,start:elapsed,end:elapsed+duration,duration,stroke,entrySpeed:vin,exitSpeed:v,entryHorizontal:uin,exitHorizontal:u,supportN:normal,crewG:load,verticalG,lateralDuration:moving,absorbedJ:normal*stroke,frictionJ:lateral*dx});
+  elapsed+=duration;slide+=dx;compression+=stroke;work+=normal*stroke;frictionWork+=lateral*dx;
+ }
+ if(hw&&packageId!=="C"){
+  const required=weight+.5*mass*v*v/hw.stroke;
+  failed=required>hw.maxForce;
+  if(v>0||failed)stage(hw.name,hw.stroke,Math.min(required,hw.maxForce));
+ }
+ const residualSpeed=v;
+ if(!hw||failed){if(v>0)stage("Capsule deformation",.10,weight+mass*v*v/(2*.10));}
+ const residualHorizontalSpeed=u,postCompressionSlide=u*u/(2*contactSpec.mu*g);
+ if(u>0){const duration=u/(contactSpec.mu*g),lateral=contactSpec.mu*weight,load=Math.hypot(weight,lateral)/(mass*g0);stages.push({name:"Surface sliding",start:elapsed,end:elapsed+duration,duration,stroke:0,entrySpeed:0,exitSpeed:0,entryHorizontal:u,exitHorizontal:0,supportN:weight,crewG:load,absorbedJ:0,frictionJ:lateral*postCompressionSlide});peakG=Math.max(peakG,load);peakLateral=Math.max(peakLateral,lateral);if(load>8)above8+=duration;if(load>4)above4+=duration;elapsed+=duration;slide+=postCompressionSlide;frictionWork+=lateral*postCompressionSlide;u=0;}
+ const lateralExceeded=peakLateral>contactSpec.maxLateralN,travelExceeded=slide>contactSpec.maxSlideM;
+ return {stages,failed,residualSpeed,peakG,peakLateral,compression,elapsed,above8,above4,verticalWork:work,frictionWork,verticalResidualJ:.5*mass*initialV**2+weight*compression-work-.5*mass*v*v,horizontalResidualJ:.5*mass*initialH**2-frictionWork-.5*mass*u*u,slideDistance:slide,postCompressionSlide,residualHorizontalSpeed,lateralExceeded,travelExceeded,finalVerticalSpeed:v,finalHorizontalSpeed:u};
+}
+
+// Flat-surface Coulomb sliding sensitivity model. Fictional lateral equipment ratings.
+// Vertical compression is constant average deceleration; no tip-over, rebound or terrain collision.
+const CONTACT=Object.freeze({
+ B:{mu:.30,maxLateralN:60000,maxSlideM:5},
+ E:{mu:.30,maxLateralN:60000,maxSlideM:5},
+ A:{mu:.45,maxLateralN:90000,maxSlideM:5},
+ C:{mu:.30,maxLateralN:60000,maxSlideM:20},
+ D:{mu:.40,maxLateralN:100000,maxSlideM:10},
+ F:{mu:.35,maxLateralN:100000,maxSlideM:15}
+});
+function assessHorizontal({packageId,mass,g,verticalSpeed,horizontalSpeed,hardware,g0=9.81,muOverride=null}){
+ const spec=CONTACT[packageId],v=Math.abs(horizontalSpeed),energy=.5*mass*v*v;
+ const base={horizontalEnergy:energy,horizontalImpulse:mass*v};
+ if(!spec||!hardware||hardware.failed||hardware.stroke<=0)return {...base,status:"contact unresolved",combinedG:null,slideDistance:null,failed:null,reason:"Vertical contact capacity or geometry unresolved; no post-failure loads invented."};
+ const mu=muOverride??spec.mu;
+ if(!Number.isFinite(mu)||mu<0||mu>1)throw Error("Invalid friction coefficient");
+ const az=verticalSpeed**2/(2*hardware.stroke),tz=verticalSpeed>0?verticalSpeed/az:0;
+ const normal=mass*(g+az),a1=mu*normal/mass,a2=mu*g;
+ const t1=a1>0?Math.min(tz,v/a1):tz;
+ const v1=Math.max(0,v-a1*t1),d1=v*t1-.5*a1*t1*t1;
+ const t2=v1===0?0:a2>0?v1/a2:null,d2=v1===0?0:a2>0?v1*v1/(2*a2):null;
+ const slideDistance=d2===null?null:d1+d2;
+ const lateralForce=Math.max(v>0&&tz>0?mu*normal:0,v1>0?mu*mass*g:0);
+ const combinedG=Math.max(tz>0?Math.hypot(g+az,v>0?a1:0)/g0:0,Math.hypot(g,v1>0?a2:0)/g0);
+ const lateralExceeded=lateralForce>spec.maxLateralN;
+ const travelExceeded=slideDistance===null||slideDistance>spec.maxSlideM;
+ return {...base,mu,spec,normalForce:normal,peakAverageLateralForce:lateralForce,combinedG,combinedForcePerCrew:100*g0*combinedG,compressionTime:tz,overlapTime:v>0?t1:0,slideDistance,stopTime:t2===null?null:t1+t2,compressionSlide:d1,postCompressionSlide:d2,residualHorizontalSpeed:v1,frictionWork:slideDistance===null?null:mass*a1*d1+mass*a2*d2,lateralExceeded,travelExceeded,failed:lateralExceeded||travelExceeded,status:lateralExceeded?"lateral equipment capacity exceeded":travelExceeded?"slide distance exceeds design allowance":v>0.1?"modeled sliding within allowance":"negligible horizontal motion",reason:"Required average contact loads and ideal stopping distance assuming intact hardware; actual post-failure motion and peak shock unknown."};
+}
+
+// Assumed upright rigid-body geometry (m). Radius of gyration about COM in pitch.
+const STABILITY_GEOMETRY=Object.freeze({
+ A:{halfWidth:1.5,comHeight:2.0,radiusGyration:1.5},
+ B:{halfWidth:.65,comHeight:2.4,radiusGyration:1.4},
+ C:{halfWidth:1.8,comHeight:1.5,radiusGyration:1.4},
+ D:{halfWidth:.85,comHeight:2.4,radiusGyration:1.5},
+ E:{halfWidth:.65,comHeight:2.4,radiusGyration:1.4},
+ F:{halfWidth:1.2,comHeight:1.5,radiusGyration:1.3}
+});
+// Conditional sticking-edge pivot approximation after vertical compression.
+// Flat sliding does not imply a snag; only consider pivot if friction can overcome restoring moment.
+function assessStability({packageId,mass,g,horizontalSpeed,contact,hardwareFailed=false}){
+ const geom=STABILITY_GEOMETRY[packageId],spec=CONTACT[packageId],{halfWidth:b,comHeight:h,radiusGyration:k}=geom;
+ const u=Math.max(0,contact.residualHorizontalSpeed??horizontalSpeed);
+ const radius=Math.hypot(b,h),inertia=mass*(k*k+radius*radius);
+ const barrier=mass*g*(radius-h),angularMomentum=mass*h*u,rotationEnergy=angularMomentum**2/(2*inertia);
+ const momentRatio=spec.mu*h/b,edgePossible=momentRatio>=1;
+ const tipped=!hardwareFailed&&edgePossible&&rotationEnergy>barrier&&u>0;
+ return {geometry:geom,entrySpeed:u,momentRatio,edgePossible,barrierJ:barrier,rotationEnergyJ:rotationEnergy,tipped,tipAngleDeg:Math.atan2(b,h)*180/Math.PI,angularSpeed:tipped?Math.sqrt(2*(rotationEnergy-barrier)/inertia):0,status:hardwareFailed?"equipment already failed":tipped?"tip-over predicted under sticking-edge assumption":edgePossible?"restoring energy barrier not crossed":"sliding favored over tipping",basis:"Rigid upright body; conditional sticking-edge pivot after compression. No terrain snag, attitude dynamics or subsequent side-impact load resolved."};
+}
+// Ballistic secondary airbag hops; instantaneous inelastic contacts with Coulomb impulse.
+// First compression is handled by gas spring model; subsequent contacts use same restitution.
+function assessHops({mass,g,verticalSpeed,horizontalSpeed,restitution=.25,mu=.30}){
+ let v=verticalSpeed,u=horizontalSpeed,t=0,x=0,loss=0;const hops=[];
+ for(let i=0;i<20&&v>.02;i++){
+  const impulse=mass*(1+restitution)*v,afterU=Math.max(0,u-mu*impulse/mass),up=restitution*v;
+  loss+=.5*mass*(v*v-up*up+u*u-afterU*afterU);
+  const duration=2*up/g,height=up*up/(2*g);
+  hops.push({number:i+1,start:t,duration,height,upSpeed:up,horizontalSpeed:afterU,startX:x,endX:x+afterU*duration});
+  t+=duration;x+=afterU*duration;v=up;u=afterU;
+ }
+ return {hops,elapsed:t,distance:x,residualHorizontalSpeed:u,residualVerticalSpeed:v,dissipatedJ:loss,energyResidualJ:.5*mass*(verticalSpeed**2+horizontalSpeed**2)-loss-.5*mass*(v*v+u*u),basis:"Instantaneous restitution and friction impulse; ballistic hops, no gas venting or rolling resistance."};
+}
+
+// Effective sealed gas spring during first compression; empirical energy loss on unloading.
+// Fictional assembly specifications; not a pressure vessel or vent-flow qualification model.
+const AIRBAG=Object.freeze({areaM2:4,gasHeightM:3,strokeM:1.5,initialGaugePa:10000,gamma:1.4,maxForceN:180000,restitution:.25});
+function assessAirbag({mass,g,verticalSpeed,horizontalSpeed=0,bagInflation=1,ambientPa=0,settings=AIRBAG}){
+ const s=settings,f=Math.max(0,Math.min(1,bagInflation)),v=Math.max(0,verticalSpeed),ke=.5*mass*v*v,weight=mass*g;
+ const area=s.areaM2*f,height=s.gasHeightM*f,stroke=s.strokeM*f,forceLimit=s.maxForceN*f;
+ const base={name:"Airbags",bagInflation:f,stroke,forceLimit,verticalEnergy:ke,horizontalSpeed,ambientPa,settings:s,postBottomingLoad:null};
+ if(!f)return {...base,state:"airbags not inflated",failed:true,requiredForce:null,modeledSupportForce:null,netEnergyCapacity:0,residualEnergy:ke,residualSpeed:v,peakForce:null,peakGaugePa:null,compression:null,reboundSpeed:null};
+ const p0=ambientPa+s.initialGaugePa,V0=area*height;
+ const pressure=x=>p0*(height/(height-x))**s.gamma;
+ const force=x=>area*(pressure(x)-ambientPa);
+ const work=x=>p0*V0/(s.gamma-1)*((height/(height-x))**(s.gamma-1)-1)-ambientPa*area*x;
+ const net=x=>work(x)-weight*x;
+ const root=(fn,target,hi)=>{let lo=0;for(let i=0;i<64;i++){const mid=(lo+hi)/2;if(fn(mid)<target)lo=mid;else hi=mid}return (lo+hi)/2};
+ const limit=force(stroke)>forceLimit?root(force,forceLimit,stroke):stroke;
+ const capacity=Math.max(0,net(limit));
+ const failed=forceLimit<=weight||net(limit)<ke-1e-7;
+ const x=failed?limit:ke===0&&force(0)>=weight?0:root(net,ke,limit);
+ const residual=failed?Math.max(0,ke-net(x)):0;
+ const peakForce=force(x),avgForce=x>0?work(x)/x:force(0);
+ const reboundSpeed=failed?null:s.restitution*v;
+ return {...base,state:failed?(limit<stroke?"airbag force limit exceeded / rupture risk":"airbags bottomed out"):"first compression within provisional capacity",failed,usableStroke:limit,compression:x,initialAbsolutePa:p0,peakAbsolutePa:pressure(x),peakGaugePa:pressure(x)-ambientPa,peakForce,requiredForce:stroke>0?weight+ke/stroke:null,modeledSupportForce:avgForce,netEnergyCapacity:capacity,residualEnergy:residual,residualSpeed:Math.sqrt(2*residual/mass),gasWork:work(x),reboundSpeed,reboundEnergy:failed?null:.5*mass*reboundSpeed**2,dissipatedEnergy:failed?null:ke-.5*mass*reboundSpeed**2,reboundHeight:failed?null:reboundSpeed**2/(2*g),limitations:["Effective piston geometry; pressure follows adiabatic compression, with fixed initial gauge pressure at contact.","Empirical restitution represents net unloading losses; no actual vent mass flow, rolling, puncture or subsequent bounce trajectory.","Ambient pressure is the selected trajectory atmosphere; temperature and regulator capacity unresolved."]};
+}
+
+// Idealized vertical tether lowering with controlled stage hover and separate flyaway.
+// Fictional package allocation: all 700 kg equipment and remaining fuel stay on descent stage.
+const CRANE=Object.freeze({stageDry:700,payload:3200,maxTension:50000,maxLength:20,maxLowerSpeed:1,lowerAcceleration:.5,approachTolerance:.5,departureAngle:60,departureTime:3,clearanceM:10});
+function lowerCrane({g,fuel,altitude,vx,vy,base,windX=0}){
+ const s=CRANE,initialFuel=fuel,history=[],events=[];
+ const out={initialFuel,altitude,approachVx:vx,approachVy:vy,settings:s,history,events};
+ let t=0,z=altitude,peakTension=0,peakThrust=0,peakCrewG=0;
+ const finish=(status,extra={})=>({...out,status,fuel,usedFuel:initialFuel-fuel,t,peakTension,peakThrust,peakCrewG,payloadAltitude:z,...extra});
+ if(altitude<1||altitude>s.maxLength||Math.abs(vx)>s.approachTolerance||Math.abs(vy)>s.approachTolerance)return finish("sky crane approach outside capture envelope");
+ if(Math.abs(windX)>1e-9)return finish("sky crane wind stabilization unresolved");
+ const speed=Math.min(s.maxLowerSpeed,Math.sqrt(altitude*s.lowerAcceleration)),ramp=speed/s.lowerAcceleration,coast=Math.max(0,(altitude-speed*ramp)/speed);
+ let v=0;
+ const fall=(reason,separated=false)=>{const start=t,z0=Math.max(0,z),v0=v,fallTime=(v0+Math.sqrt(v0*v0+2*g*z0))/g,impactVy=v0-g*fallTime;events.push({t,type:reason,altitude:z0,fuel});for(let i=1,n=Math.max(1,Math.ceil(fallTime/.05));i<=n;i++){const d=fallTime*i/n;history.push({t:start+d,y:Math.max(0,z0+v0*d-.5*g*d*d),vy:v0-g*d,stageY:Math.max(0,altitude-.5*g*d*d),stageX:0,fuel,crewG:0,thrust:0,tension:0,phase:"crane-fall"});}t+=fallTime;z=0;events.push({t,type:"uncontrolled payload touchdown",speed:Math.abs(impactVy)});return finish(reason,{released:false,cleared:false,failedAltitude:z0,impactVy,impactVx:0,impactMass:separated?s.payload:s.payload+s.stageDry+fuel,fallTime,separated});};
+ history.push({t,y:z,vy:0,stageY:altitude,stageX:0,fuel,crewG:g/base.g0,phase:"lowering"});
+ for(const [duration,a] of [[ramp,-s.lowerAcceleration],[coast,0],[ramp,s.lowerAcceleration]]){
+  let elapsed=0;
+  while(elapsed<duration-1e-10){
+   const h=Math.min(.02,duration-elapsed),tension=s.payload*(g+a),thrust=(s.stageDry+fuel)*g+tension;
+   peakTension=Math.max(peakTension,tension);peakThrust=Math.max(peakThrust,thrust);peakCrewG=Math.max(peakCrewG,tension/s.payload/base.g0);
+   if(tension<0||tension>s.maxTension)return fall("Sky crane tether control lost",true);
+   if(thrust>base.thrust)return fall("Sky crane hover thrust insufficient");
+   const use=thrust*h/(base.isp*base.g0);
+   if(use>fuel){const d=fuel*base.isp*base.g0/thrust;z+=v*d+.5*a*d*d;v+=a*d;t+=d;fuel=0;history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,thrust,tension,phase:"lowering"});return fall("Sky crane fuel exhausted during lowering");}
+   fuel-=use;z+=v*h+.5*a*h*h;v+=a*h;t+=h;elapsed+=h;
+   history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,thrust,tension,phase:"lowering"});
+  }
+ }
+ z=0;events.push({t,type:"sky crane payload contact and tether release"});
+ const releaseFuel=fuel,releaseTime=t;
+ let sx=0,sy=altitude,ux=0,uy=0;
+ const angle=s.departureAngle*Math.PI/180;
+ for(let elapsed=0;elapsed<s.departureTime-1e-10;){
+  const h=Math.min(.02,s.departureTime-elapsed),use=base.thrust*h/(base.isp*base.g0);
+  if(use>fuel){const d=fuel*base.isp*base.g0/base.thrust;if(d>0){const m=s.stageDry+fuel/2,ax=base.thrust*Math.cos(angle)/m,ay=base.thrust*Math.sin(angle)/m-g;sx+=ux*d+.5*ax*d*d;sy+=uy*d+.5*ay*d*d;ux+=ax*d;uy+=ay*d;t+=d;fuel=0;}events.push({t,type:"departure fuel exhausted"});break;}
+  const mass=s.stageDry+fuel-use/2,ax=base.thrust*Math.cos(angle)/mass,ay=base.thrust*Math.sin(angle)/mass-g;
+  sx+=ux*h+.5*ax*h*h;sy+=uy*h+.5*ay*h*h;ux+=ax*h;uy+=ay*h;fuel-=use;t+=h;elapsed+=h;
+  history.push({t,y:0,vy:0,stageY:sy,stageX:sx,fuel,crewG:g/base.g0,thrust:base.thrust,tension:0,stageVx:ux,stageVy:uy,phase:"departure"});
+  if(sy<=0)return finish("sky crane departure stage ground collision",{released:true,releaseFuel,releaseTime,stageX:sx,stageY:sy});
+ }
+ const coastTime=(uy+Math.sqrt(Math.max(0,uy*uy+2*g*sy)))/g,landingX=sx+ux*coastTime,landingVy=uy-g*coastTime;
+ const cleared=sx>=s.clearanceM&&sy>=altitude||landingX>=s.clearanceM;
+ events.push({t,type:cleared?"stage clearance achieved":"stage clearance failed",predictedStageLandingX:landingX});
+ return finish(cleared?"sky crane controlled release and modeled clearance":"sky crane departure clearance not achieved",{released:true,releaseFuel,releaseTime,stageX:sx,stageY:sy,cleared,stageLandingX:landingX,stageLandingTime:t+coastTime,stageLandingSpeed:Math.hypot(ux,landingVy),releaseSpeed:0,limitations:["Ideal hover capture resets residual approach velocities within 0.5 m/s; capture transient not resolved.","Vertical tether, no swing, no drag on separated bodies, no terrain or plume interaction.","Departure checks initial clearance or predicted ballistic stage landing distance; separated-body drag and debris not resolved."]});
+}
+
+// Required contact protection, not a claim that a heat shield supplies it.
+function requiredProtection({mass,g,verticalSpeed,horizontalSpeed,g0=9.81}){
+ const energy=.5*mass*verticalSpeed**2;
+ const strokeFor=limit=>limit*g0>g?energy/(mass*(limit*g0-g)):null;
+ return {verticalEnergy:energy,horizontalEnergy:.5*mass*horizontalSpeed**2,targetStroke:strokeFor(4),limitStroke:strokeFor(8),basis:"Ideal constant average vertical support load only. No specified impact absorber; horizontal stopping, peak force and actual shield deformation unresolved."};
+}
+// Sensitivity comparison: linear rising net support versus constant net support.
+// This is not the qualified force-displacement curve of any package.
+function progressiveSensitivity({mass,g,verticalSpeed,stroke,forceLimit}){
+ const energy=.5*mass*verticalSpeed**2,weight=mass*g,netMax=Math.max(0,forceLimit-weight);
+ const capacity=.5*netMax*stroke;
+ const compression=netMax>0?Math.min(stroke,Math.sqrt(2*energy*stroke/netMax)):stroke;
+ const peakForce=weight+netMax*compression/stroke;
+ return {capacity,compression,peakForce,peakG:peakForce/(mass*9.81),residualEnergy:Math.max(0,energy-capacity),failed:forceLimit<=weight||energy>capacity,basis:"Illustrative linear rise from weight to rated force over full stroke; not used for mission classification or horizontal contact."};
+}
+
+/* Mission Readiness v3 — classroom final-descent model, draft.
+   SI units. Local flat surface, constant gravity, stationary atmosphere.
+   No certified hardware, injury, terrain, or entry-heating model. */
+const BASE = Object.freeze({dry:3200,fuel:800,reserve:80,thrust:50000,isp:300,g0:9.81,altitude:2000,vx:20,vy:-60,targetG:4,limitG:8});
+const PACKAGES = Object.freeze({
+ A:{name:"Powered descent + legs",mass:180,crush:0.6,powered:true,chute:false},
+ B:{name:"Shield + parachute + rockets",mass:420,crush:null,powered:true,chute:true},
+ C:{name:"Rockets + airbags",mass:260,crush:1.5,powered:true,chute:false},
+ D:{name:"Rockets + crush structure",mass:220,crush:0.8,powered:true,chute:false},
+ E:{name:"Sky crane",mass:700,crush:null,powered:true,chute:false},
+ F:{name:"Capsule + parachute + crush",mass:640,crush:0.8,powered:false,chute:true}
+});
+const finite=(n)=>typeof n==="number"&&Number.isFinite(n);
+function requireValue(ok,message){if(!ok)throw new Error(message)}
+function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],airbagAt=100,craneAt=10,dt=0.02,maxTime=1200}){
+ const p=PACKAGES[packageId];
+ requireValue(p,"Unknown landing package");
+ requireValue(finite(g)&&g>0,"Positive local gravity required");
+ requireValue(finite(dt)&&dt>0&&dt<=0.05&&finite(maxTime)&&maxTime>0&&maxTime<=1800,"Invalid integration settings");
+ if(surface!=="solid"&&surface!=="hypothetical")return {status:"alternative mission required",packageId,surface};
+ if(atmosphere){
+  requireValue(finite(atmosphere.rho0)&&atmosphere.rho0>=0&&finite(atmosphere.scaleHeight)&&atmosphere.scaleHeight>0,"Invalid atmospheric assumptions");
+  requireValue(atmosphere.windX==null||(finite(atmosphere.windX)&&Math.abs(atmosphere.windX)<=100),"Invalid horizontal wind");
+  requireValue(finite(atmosphere.cdArea)&&atmosphere.cdArea>=0,"Provide assumed body drag coefficient × area");
+  if(atmosphere.chuteAt!=null)requireValue(p.chute&&finite(atmosphere.chuteAt)&&atmosphere.chuteAt>=0&&atmosphere.chuteAt<=BASE.altitude&&finite(atmosphere.chuteCd)&&atmosphere.chuteCd>0&&atmosphere.rho0>0,"Invalid parachute assumptions");
+ }
+ const commands=burns.map(b=>({...b})).sort((a,b)=>a.start-b.start);
+ for(let i=0;i<commands.length;i++){
+  const b=commands[i];
+  requireValue(p.powered&&[b.start,b.duration,b.throttle,b.angle].every(finite)&&b.start>=0&&b.duration>0&&b.throttle>=0&&b.throttle<=1,"Invalid burn or package has no powered braking");
+  requireValue(!i||b.start>=commands[i-1].start+commands[i-1].duration,"Overlapping burns are not allowed");
+ }
+ requireValue(packageId!=="C"||(finite(airbagAt)&&airbagAt>=0&&airbagAt<=BASE.altitude),"Invalid airbag deployment altitude");
+ requireValue(packageId!=="E"||(finite(craneAt)&&craneAt>=1&&craneAt<=CRANE.maxLength),"Invalid sky crane capture altitude");
+ const dry=BASE.dry+p.mass;
+ let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90,chuteRequested=false,deployment=null,chuteState="stowed",inflation=0,integrity=1,peakChuteForce=0,events=[],crewG=0,peakOpeningG=null,peakFailureG=null,peakUnloadingG=null,timeAbove4g=0,timeAbove8g=0,firstOverLimit=null,bagStart=null,bagInflation=0;
+ let crane=null,displayDrag=null,lastBurn=null;
+ const burnExecution=commands.map((b,i)=>({number:i+1,...b,actualStart:null,actualEnd:null,poweredSeconds:0,fuelUsed:0}));
+ const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,bagInflation,chute,chuteState,inflation,integrity,thrust:displayThrust,dragN:displayDrag,angle:displayAngle,phase:"approach"});
+ sample();
+ const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
+ while(t<maxTime-1e-9&&y>0&&y<20000){
+  if(packageId==="E"&&y<=craneAt&&y>=1&&Math.abs(vx)<=CRANE.approachTolerance&&Math.abs(vy)<=CRANE.approachTolerance&&Math.abs(atmosphere?.windX??0)<1e-9){
+   sample();crane=lowerCrane({g,fuel,altitude:y,vx,vy,base:BASE,windX:atmosphere?.windX??0});
+   const start=t,origin=x;
+   for(const point of crane.history.slice(1))history.push({...point,t:start+point.t,x:origin,vx:0,stageX:origin+point.stageX});
+   events.push({t:start,type:"sky crane capture"},...crane.events.map(e=>({...e,t:start+e.t})));
+   t+=crane.t;fuel=crane.fuel;y=Math.max(0,crane.payloadAltitude);vx=0;vy=crane.released?0:crane.history.at(-1)?.vy??0;peakFlightG=Math.max(peakFlightG,crane.peakCrewG);for(let i=1;i<crane.history.length;i++){const p=crane.history[i],h=p.t-crane.history[i-1].t;if(p.crewG>BASE.targetG)timeAbove4g+=h;if(p.crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t:start+crane.history[i-1].t,phase:p.phase,g:p.crewG};}}
+   break;
+  }
+  let h=Math.min(dt,maxTime-t);
+  for(const edge of boundaries)if(edge>t+1e-9){h=Math.min(h,edge-t);break}
+  const b=commands.find(b=>t+1e-9>=b.start&&t+1e-9<b.start+b.duration);
+  let thrust=b&&fuel>1e-9?BASE.thrust*b.throttle:0;
+  if(b!==lastBurn){if(lastBurn)events.push({t,type:"burn command ended",burnNumber:commands.indexOf(lastBurn)+1});if(b)events.push({t,type:"burn command started",burnNumber:commands.indexOf(b)+1,throttle:b.throttle,angle:b.angle});lastBurn=b;}
+  displayThrust=thrust;displayAngle=b?.angle??90;
+  const rate=thrust/(BASE.isp*BASE.g0);
+  if(rate>0)h=Math.min(h,fuel/rate);
+  const mass=dry+fuel-rate*h/2;
+  const relX=vx-(atmosphere?.windX??0),relY=vy;
+  const speed=Math.hypot(relX,relY);
+  const rho=atmosphere?atmosphere.rho0*Math.exp(-y/atmosphere.scaleHeight):0;
+  const q=0.5*rho*speed*speed;
+  if(!chuteRequested&&atmosphere?.chuteAt!=null&&y<=atmosphere.chuteAt&&vy<0){
+   chuteRequested=true;deployment={t,altitude:y,speed,dynamicPressure:q};chuteState="inflating";events.push({t,type:"deployment initiated",q});
+  }
+  const a=(b?.angle||0)*Math.PI/180;
+  const proper=(canopyForce)=>{const drag=q*(atmosphere?.cdArea??0)+canopyForce;return [(thrust*Math.cos(a)-(speed?drag*relX/speed:0))/mass,(thrust*Math.sin(a)-(speed?drag*relY/speed:0))/mass]};
+  let failureEvent=null;
+  if(chuteRequested&&integrity>0){
+   inflation=Math.min(1,(t-deployment.t+h/2)/CHUTE_RULE.inflationTime);
+   const openingForce=q*CHUTE_RULE.area*atmosphere.chuteCd*inflation*integrity;
+   peakChuteForce=Math.max(peakChuteForce,openingForce);
+   if(q>=CHUTE_RULE.failurePressure||openingForce>=CHUTE_RULE.failureForce){integrity=0;chuteState="torn";failureEvent={t,type:"canopy failure",q,force:openingForce};}
+   else if(integrity===1&&(q>=CHUTE_RULE.damagePressure||openingForce>=CHUTE_RULE.damageForce)){integrity=.5;failureEvent={t,type:"partial canopy damage",q,force:openingForce};}
+   if(integrity>0)chuteState=integrity<1?"damaged":inflation>=1?"open":"inflating";
+  }
+  chute=chuteRequested&&integrity>0;
+  const cdArea=atmosphere?(atmosphere.cdArea+(chute?CHUTE_RULE.area*atmosphere.chuteCd*inflation*integrity:0)):0;
+  const drag=q*cdArea;displayDrag=drag;
+  const px=(thrust*Math.cos(a)-(speed?drag*relX/speed:0))/mass;
+  const py=(thrust*Math.sin(a)-(speed?drag*relY/speed:0))/mass;
+  const ax=px,ay=py-g;
+  let ny=y+vy*h+0.5*ay*h*h;
+  if(ny<=0){
+   // Locate the surface crossing within the current constant-acceleration step.
+   let lo=0,hi=h;
+   for(let i=0;i<35;i++){let mid=(lo+hi)/2;if(y+vy*mid+0.5*ay*mid*mid>0)lo=mid;else hi=mid}
+   h=hi;ny=0;
+  }
+  crewG=Math.hypot(px,py)/BASE.g0;
+  if(chuteRequested&&t-deployment.t<CHUTE_RULE.inflationTime&&integrity>0)peakOpeningG=Math.max(peakOpeningG??0,crewG);
+  if(failureEvent){
+   const before=proper(failureEvent.force),beforeG=Math.hypot(...before)/BASE.g0;
+   const changeG=Math.hypot(before[0]-px,before[1]-py)/BASE.g0;
+   Object.assign(failureEvent,{crewGBefore:beforeG,crewGAfter:crewG,crewLoadChangeG:changeG,forcePerCrewBefore:100*BASE.g0*beforeG,forcePerCrewAfter:100*BASE.g0*crewG});
+   events.push(failureEvent);peakFailureG=Math.max(peakFailureG??0,beforeG);peakUnloadingG=Math.max(peakUnloadingG??0,changeG);
+   if(t-deployment.t<CHUTE_RULE.inflationTime)peakOpeningG=Math.max(peakOpeningG??0,beforeG);
+   if(beforeG>BASE.limitG&&firstOverLimit===null)firstOverLimit={t,phase:"canopy damage/failure transient estimate",g:beforeG};
+  }
+  peakFlightG=Math.max(peakFlightG,crewG);
+  if(crewG>BASE.targetG)timeAbove4g+=h;
+  if(crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t,phase:chuteRequested&&t-deployment.t<CHUTE_RULE.inflationTime?"canopy opening":"descent",g:crewG};}
+  if(packageId==="C"&&bagStart===null&&y<=airbagAt&&vy<0){bagStart=t;events.push({t,type:"airbag inflation initiated"});}
+  if(bagStart!==null)bagInflation=Math.min(1,(t+h-bagStart)/IMPACT_HARDWARE.C.inflationTime);
+  if(b&&thrust>0){const e=burnExecution[commands.indexOf(b)];e.actualStart??=t;e.actualEnd=t+h;e.poweredSeconds+=h;e.fuelUsed+=rate*h;}
+  x+=vx*h+0.5*ax*h*h;y=ny;vx+=ax*h;vy+=ay*h;fuel=Math.max(0,fuel-rate*h);t+=h;if(rate>0&&fuel<=1e-9&&!events.some(e=>e.type==="fuel exhausted"))events.push({t,type:"fuel exhausted"});
+  if(t-history[history.length-1].t>=0.2||y===0)sample();
+ }
+ if(history[history.length-1].t!==t)sample();
+ const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,burnExecution,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
+ if(crane&&!crane.released&&Number.isFinite(crane.impactVy)){
+  const mass=crane.impactMass,verticalSpeed=Math.abs(crane.impactVy),horizontalSpeed=Math.abs(crane.impactVx),sequence=sequentialImpact({packageId:"E",mass,g,verticalSpeed,horizontalSpeed,contactSpec:CONTACT.E});
+  return {...common,finalMass:mass,status:crane.status,verticalSpeed,horizontalSpeed,impactKE:.5*mass*(verticalSpeed**2+horizontalSpeed**2),sequence,touchdownEstimateG:sequence.peakG,assessedG:Math.max(peakFlightG,sequence.peakG),verticalStoppingTime:sequence.stages.filter(s=>s.stroke>0).reduce((a,s)=>a+s.duration,0),capsuleEstimate:{stroke:.10,averageG:sequence.peakG},limitations:["Failed lowering continues as ballistic descent with no separated-body drag; assumed capsule deformation, no stage/payload collision dynamics."]};
+ }
+ if(crane)return {...common,status:peakFlightG>BASE.limitG?"exceeds modeled load limit":crane.status,assessedG:peakFlightG,verticalSpeed:crane.released?0:null,horizontalSpeed:crane.released?0:null,impactKE:crane.released?0:null,limitations:["Idealized capture, controlled vertical lowering and initial stage clearance only; no tether swing, aerodynamic forces on separated bodies, capture shock or actual release contact mechanics. Stage retains all remaining fuel."]};
+ if(y>0)return {...common,assessedG:Math.max(peakFlightG,peakFailureG??0),status:y>=20000?"descent corridor exited":"mission time limit reached"};
+ events.push({t,type:"touchdown"});
+ const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
+ const hardware=packageId==="C"?assessAirbag({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation,ambientPa:atmosphere?atmosphere.rho0*g*atmosphere.scaleHeight:0}):assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
+ const protection=packageId==="B"?requiredProtection({mass:dry+fuel,g,verticalSpeed,horizontalSpeed}):null;
+ const progressive=["A","D","F"].includes(packageId)?progressiveSensitivity({mass:dry+fuel,g,verticalSpeed,stroke:hardware.stroke,forceLimit:hardware.forceLimit}):null;
+ const capsuleEstimate=packageId==="B"||packageId==="E"?{stroke:.10,averageG:(verticalSpeed**2/(2*.10)+g)/BASE.g0,basis:"Assumed 0.10 m effective capsule deformation for unprotected contact; required average support load, not an actual peak or added hardware rating."}:null;
+ const usableStroke=hardware?.stroke??capsuleEstimate?.stroke??null;
+ const netDecel=usableStroke===null||usableStroke<=0?null:verticalSpeed**2/(2*usableStroke);
+ const averageCrewG=packageId==="C"&&!hardware.failed?null:netDecel===null?null:(netDecel+g)/BASE.g0;
+ const supportForcePerCrew=averageCrewG===null?null:100*averageCrewG*BASE.g0;
+ const flightAssessmentG=Math.max(peakFlightG,peakFailureG??0);
+ const residualSpeed=hardware?.failed?(hardware.residualSpeed??verticalSpeed):0;
+ const fallbackG=hardware?.failed?(residualSpeed**2/(2*.10)+g)/BASE.g0:0;
+ const contactStroke=packageId==="C"?Math.max(.001,hardware.compression??.10):usableStroke??.10;
+ const sequence=packageId==="C"?null:sequentialImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,contactSpec:CONTACT[packageId]});
+ const contact=assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware:{stroke:contactStroke,failed:false}});
+ if(sequence)Object.assign(contact,{combinedG:sequence.peakG,slideDistance:sequence.slideDistance,peakAverageLateralForce:sequence.peakLateral,frictionWork:sequence.frictionWork,lateralExceeded:sequence.lateralExceeded,travelExceeded:sequence.travelExceeded,failed:sequence.lateralExceeded||sequence.travelExceeded,stopTime:sequence.elapsed,residualHorizontalSpeed:sequence.residualHorizontalSpeed,postCompressionSlide:sequence.postCompressionSlide,status:sequence.lateralExceeded?"lateral equipment capacity exceeded":sequence.travelExceeded?"slide distance exceeds design allowance":"sequential contact within allowance",reason:"Sequential constant support and Coulomb friction; no tipping or actual structural fracture trajectory."});
+ const hops=packageId==="C"&&!hardware.failed?assessHops({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,restitution:hardware.settings.restitution,mu:CONTACT.C.mu}):null;
+ if(hops){const u=hops.residualHorizontalSpeed,slide=u*u/(2*CONTACT.C.mu*g),distance=hops.distance+slide;Object.assign(contact,{slideDistance:distance,travelExceeded:distance>CONTACT.C.maxSlideM,residualHorizontalSpeed:u,postCompressionSlide:slide,failed:contact.lateralExceeded||distance>CONTACT.C.maxSlideM,status:distance>CONTACT.C.maxSlideM?"hop and slide distance exceeds design allowance":"hop and slide within allowance"});}
+ const stability=assessStability({packageId,mass:dry+fuel,g,horizontalSpeed,contact,hardwareFailed:!!hardware?.failed});
+ const touchdownEstimateG=sequence?sequence.peakG:Math.max(fallbackG,contact.combinedG??0,averageCrewG??0,packageId==="C"?(hardware.peakForce??0)/((dry+fuel)*BASE.g0):0);
+ const residualContact={speed:residualSpeed,stroke:.10,requiredG:fallbackG,basis:"After impact hardware capacity is exhausted, residual vertical energy is stopped over an assumed 0.10 m capsule deformation. Lateral load uses intact-contact sensitivity, not a resolved wreck trajectory."};
+ const airbagPeakG=packageId==="C"&&hardware.peakForce!=null?hardware.peakForce/((dry+fuel)*BASE.g0):null;
+ const assessedG=Math.max(touchdownEstimateG,flightAssessmentG);
+ const verticalStoppingTime=sequence?sequence.stages.filter(s=>s.stroke>0).reduce((sum,s)=>sum+s.duration,0):packageId==="C"?null:netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
+ const verticalImpulse=(dry+fuel)*verticalSpeed;
+ const averageGroundSupportForce=packageId==="C"?null:netDecel===null?null:(dry+fuel)*(netDecel+g);
+ const status=packageId==="E"?"sky crane capture not achieved — uncontrolled touchdown":flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":stability.tipped?"tip-over predicted":contact.failed?"horizontal contact design limit exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":contact.combinedG===null?"vertical load within target; horizontal impact unresolved":"within modeled load target";
+ return {...common,status,hardware,contact,sequence,stability,hops,protection,progressive,capsuleEstimate,residualContact,touchdownEstimateG,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
+ limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"?["Airbag first compression uses nonlinear gas pressure; peak vertical support load estimated, time-average load and coupled rolling/rebound not resolved. Rebound height is an ideal sensitivity estimate."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane capture conditions were not achieved before ground contact."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["Unprotected touchdown assumes 0.10 m effective deformation; required stopping load is an estimate, not rated impact protection."]:[])]};
+}
+
+// Classroom design envelope, not certified hardware or a structural/thermal solver.
+// Pressure limits are differential pressure, not absolute external pressure.
+const ENV_LIMITS=Object.freeze({cabinPa:101325,maxOutwardPa:120000,maxInwardPa:100000,screenMinK:90,screenMaxK:400});
+function assessEnvironment({world,mode,evidence={},reference=null,result,limits=ENV_LIMITS}){
+ const issues=[],unknowns=[];
+ const solid=result.surface==="solid"||result.surface==="hypothetical";
+ if(!solid)return {status:"alternative mission required",issues:["No confirmed solid landing surface."],unknowns:[],limits};
+ const model=result.atmosphere;
+ // A no-drag control must not erase known ambient pressure.
+ const profile=mode==="vacuum"?reference:model;
+ const pressureAt=y=>profile?profile.rho0*result.g*profile.scaleHeight*Math.exp(-Math.max(0,y)/profile.scaleHeight):null;
+ const negligible=["Moon","Mercury","Io","Europa","Ganymede","Pluto"].includes(world);
+ const samples=result.history??[];
+ const pressures=profile?samples.map(p=>pressureAt(p.y)):negligible?[evidence.pressurePa??0]:[];
+ const maxExternal=pressures.length?Math.max(...pressures):null,minExternal=pressures.length?Math.min(...pressures):null;
+ const maxOutward=minExternal===null?null:Math.max(0,limits.cabinPa-minExternal);
+ const maxInward=maxExternal===null?null:Math.max(0,maxExternal-limits.cabinPa);
+ if(maxOutward===null)unknowns.push("Ambient pressure not established.");
+ if(maxOutward>limits.maxOutwardPa)issues.push("Outward cabin pressure differential exceeds provisional limit.");
+ if(maxInward>limits.maxInwardPa)issues.push("Inward cabin pressure differential exceeds provisional limit.");
+ const tempK=profile?.tempK??evidence.tempK??null;
+ if(tempK===null)unknowns.push("Local external temperature not established; equilibrium/brightness temperature is not substituted.");
+ else if(tempK<limits.screenMinK||tempK>limits.screenMaxK)unknowns.push("Ambient temperature outside screening range; use modeled component temperatures for thermal outcome.");
+ if(mode==="vacuum"&&reference)unknowns.push("No-drag control is not a realistic trajectory for this atmosphere.");
+ if(mode==="custom")unknowns.push("Custom atmosphere provenance and temperature require review.");
+ if(result.surface==="hypothetical")unknowns.push("Landing surface and atmospheric scenario are conditional.");
+ if(["B","F"].includes(result.packageId)&&(!model||model.rho0===0))unknowns.push("Parachute braking unavailable in this modeled atmosphere.");
+ unknowns.push("Hull geometry, buckling, heat transfer, radiation, chemical compatibility and material qualification not evaluated.");
+ return {status:issues.length?"outside provisional environmental envelope":maxExternal===null||tempK===null?"environment unresolved":"conditional screening only",issues,unknowns,limits,maxExternal,minExternal,maxOutward,maxInward,tempK,pressureBasis:profile?(mode==="vacuum"?"reference atmosphere, not no-drag control":"modeled atmosphere"):negligible?"negligible atmosphere approximation":"unknown"};
+}
+
+// Terminal-descent thermal sensitivity model, NOT an entry or material qualification solver.
+// All hardware coefficients below are fictional classroom assumptions.
+const THERMAL=Object.freeze({initialK:293.15,area:12,hullCapacity:300000,shieldCapacity:240000,shieldConductance:60,hullScreenMinK:180,hullScreenMaxK:400,shieldScreenMaxK:900,emissivity:.8,sigma:5.670374419e-8});
+function assessThermal({result,profile=null,radiativeK=null,settings=THERMAL}){
+ const s=settings,shielded=["B","F"].includes(result.packageId),history=result.history??[];
+ const ambient=profile?.tempK??null;
+ if(history.length<2||(!Number.isFinite(ambient)&&!Number.isFinite(radiativeK)))return {status:"thermal conditions unresolved",shielded,limitations:["No supported thermal boundary conditions or flight history."]};
+ let hull=s.initialK,shield=s.initialK,peakHull=hull,minHull=hull,peakShield=shield,convEnergy=0,ramEnergy=0,radEnergy=0,transferEnergy=0,firstLimit=null;
+ const trace=[{t:history[0].t,hullK:hull,shieldK:shielded?shield:null}];
+ for(let i=1;i<history.length;i++){
+  const a=history[i-1],b=history[i],duration=b.t-a.t;if(duration<=0)continue;
+  const n=Math.ceil(duration/.05),dt=duration/n;
+  for(let j=0;j<n;j++){
+   const u=(j+.5)/n,y=a.y+(b.y-a.y)*u,vx=a.vx+(b.vx-a.vx)*u,vy=a.vy+(b.vy-a.vy)*u;
+   const v=Math.hypot(vx-(profile?.windX??0),vy),rho=profile?profile.rho0*Math.exp(-Math.max(0,y)/profile.scaleHeight):0;
+   // Low-speed forced convection sensitivity correlation; not validated for any specific geometry.
+   const h=Number.isFinite(ambient)&&rho>0?5*Math.sqrt(rho/1.225)*Math.sqrt(v/10):0;
+   const cp=profile?.molarMass?3.5*8.314462618/profile.molarMass:1000;
+   const recovery=.85*v*v/(2*cp);
+   const outer=shielded?shield:hull;
+   const qc=h*s.area*((ambient??outer)-outer),qr=h*s.area*recovery;
+   const qrad=Number.isFinite(radiativeK)?s.emissivity*s.sigma*s.area*(radiativeK**4-outer**4):0;
+   const qtransfer=shielded?s.shieldConductance*(shield-hull):0;
+   if(shielded){shield+=(qc+qr+qrad-qtransfer)*dt/s.shieldCapacity;hull+=qtransfer*dt/s.hullCapacity;}
+   else hull+=(qc+qr+qrad)*dt/s.hullCapacity;
+   convEnergy+=qc*dt;ramEnergy+=qr*dt;radEnergy+=qrad*dt;transferEnergy+=qtransfer*dt;
+   peakHull=Math.max(peakHull,hull);minHull=Math.min(minHull,hull);peakShield=Math.max(peakShield,shield);
+   if(!firstLimit&&(hull<s.hullScreenMinK||hull>s.hullScreenMaxK||(shielded&&shield>s.shieldScreenMaxK)))firstLimit={t:a.t+(j+1)*dt,hullK:hull,shieldK:shielded?shield:null};
+  }
+  trace.push({t:b.t,hullK:hull,shieldK:shielded?shield:null});
+ }
+ return {status:firstLimit?"provisional thermal limit exceeded":"conditional thermal estimate",shielded,ambientK:ambient,radiativeK,finalHullK:hull,peakHullK:peakHull,minHullK:minHull,finalShieldK:shielded?shield:null,peakShieldK:shielded?peakShield:null,convEnergy,ramEnergy,radEnergy,transferEnergy,firstLimit,trace,settings:s,energyResidual:s.hullCapacity*(hull-s.initialK)+(shielded?s.shieldCapacity*(shield-s.initialK):0)-convEnergy-ramEnergy-radEnergy,limitations:["Fictional lumped heat capacities, conductance and convection correlation; no material failure or cabin temperature prediction.","Radiation omitted unless an explicit effective radiative temperature is supplied; sunlight, terrain radiation and engine heating not resolved.","Terminal descent only; no hypersonic shock heating, ablation, or post-landing thermal soak.","Equipment-specific temperature ratings are not established."]};
+}
+
+// Proposed classroom hardware procurement specifications, not measured material limits.
+// Qualification bands refer to component operating temperature, NOT ambient air temperature.
+// Material families describe assumed construction; no exact alloy/laminate certification is implied.
+const COMPONENTS=Object.freeze({
+ hull:{name:"Pressure hull",construction:"Aluminum alloy shell, insulated joints and seals",minK:180,maxK:400,node:"hull"},
+ engine:{name:"Emergency propulsion",construction:"Metal combustion chamber, insulated feed lines and valves",minK:230,maxK:340,node:null},
+ legs:{name:"Landing legs",construction:"Titanium alloy struts, metallic joints and energy absorbers",minK:120,maxK:450,node:null},
+ canopy:{name:"Parachute",construction:"Woven aramid fabric, load tapes and suspension lines",minK:150,maxK:420,node:null},
+ airbags:{name:"Airbags",construction:"Coated woven aramid fabric, sealed bladder and regulated gas supply",minK:180,maxK:380,node:null},
+ crush:{name:"Crush structure",construction:"Aluminum honeycomb with metallic face sheets",minK:120,maxK:450,node:null},
+ tether:{name:"Sky crane tether",construction:"Steel cable, powered winch and insulated release mechanism",minK:180,maxK:400,node:null},
+ shield:{name:"Heat shield",construction:"Insulating ablative composite on structural backing",minK:null,maxK:900,node:"shield"}
+});
+const PACKAGE_COMPONENTS=Object.freeze({A:["hull","engine","legs"],B:["hull","engine","shield","canopy"],C:["hull","engine","airbags"],D:["hull","engine","crush"],E:["hull","engine","tether"],F:["hull","shield","canopy","crush"]});
+function equipmentSpecs(id){return (PACKAGE_COMPONENTS[id]??[]).map(key=>({key,...COMPONENTS[key]}))}
+function assessEquipment({result,environment=result.environment,thermal=result.thermal}){
+ const ambient=environment?.tempK??null;
+ const components=equipmentSpecs(result.packageId).map(c=>{
+  const min=c.node==="hull"?thermal?.minHullK:null;
+  const max=c.node==="hull"?thermal?.peakHullK:c.node==="shield"?thermal?.peakShieldK:null;
+  const measured=Number.isFinite(max)&&(c.minK===null||Number.isFinite(min));
+  const exceeded=(Number.isFinite(min)&&c.minK!==null&&min<c.minK)||(Number.isFinite(max)&&max>c.maxK);
+  const ambientConcern=Number.isFinite(ambient)&&((c.minK!==null&&ambient<c.minK)||ambient>c.maxK);
+  let status=exceeded?"modeled temperature outside provisional band":measured?"within modeled temperature band":ambientConcern?"ambient exposure concern; component temperature unresolved":"component temperature unresolved";
+  if(c.key==="canopy"&&(!result.atmosphere||result.atmosphere.rho0===0))status="no aerodynamic braking in modeled atmosphere";
+  else if(c.key==="canopy"&&result.chuteState==="torn")status="modeled canopy failure";
+  else if(c.key==="canopy"&&result.chuteState==="damaged")status="modeled canopy damage";
+  if(["legs","airbags","crush"].includes(c.key)&&result.hardware?.failed)status="modeled impact capacity exceeded";
+  if(c.key==="hull"&&environment?.limits&&((environment.maxInward??0)>environment.limits.maxInwardPa||(environment.maxOutward??0)>environment.limits.maxOutwardPa))status="provisional hull pressure limit exceeded";
+  return {...c,modeledMinK:min??null,modeledMaxK:max??null,ambientConcern,status};
+ });
+ return {basis:"Proposed fictional assembled-component qualification bands; not material data or certified ratings.",components,limitations:["Unmodeled component temperatures are not replaced by ambient temperature. No automatic thermal derating, rupture, ablation or engine failure inferred from ambient exposure.","Engine chamber temperature is not the feed-system operating temperature. Thermal bands refer to assembly exposure, not combustion temperature.","Radiation, chemical compatibility, fatigue, joints, coatings and material-specific strength curves require separate validation."]};
+}
+
+const GRAPH_GROUPS={
+ altitude:{unit:"m",series:[["altitudeM","Altitude"]]},
+ velocity:{unit:"m/s",series:[["verticalMps","Vertical"],["horizontalMps","Horizontal"]]},
+ crew:{unit:"g",series:[["crewG","Sampled crew support"],["targetG","Design target"],["limitG","Classroom limit"]]},
+ fuel:{unit:"kg",series:[["fuelKg","Fuel remaining"]]},
+ thrust:{unit:"N",series:[["thrustN","Engine thrust"],["dragN","Drag magnitude"],["tensionN","Tether tension"]]},
+ energy:{unit:"J",series:[["kineticJ","Kinetic"],["potentialJ","Potential"],["mechanicalJ","Total mechanical"]]},
+ pressure:{unit:"Pa",series:[["staticPa","Static pressure"]]},
+ dynamic:{unit:"Pa",series:[["dynamicPa","Dynamic pressure"]]}
+};
+const n=v=>Number.isFinite(v)?v:null;
+function flightData(r){
+ if(!r.history)return [];
+ return r.history.map(p=>{
+ const separated=p.phase==="lowering"||p.phase==="departure";
+ const mass=separated?null:r.initialMass-800+p.fuel;
+ const air=localAtmosphere(r.atmosphere,r.g,p.y,p.vx,p.vy);
+ const kineticJ=mass===null?null:.5*mass*(p.vx**2+p.vy**2),potentialJ=mass===null?null:mass*r.g*p.y;
+ return {timeS:p.t,phase:p.phase??"approach",altitudeM:p.y,horizontalPositionM:p.x,verticalMps:p.vy,horizontalMps:p.vx,massKg:mass,fuelKg:p.fuel,thrustN:n(p.thrust),dragN:n(p.dragN),tensionN:n(p.tension),crewG:n(p.crewG),targetG:4,limitG:8,kineticJ,potentialJ,mechanicalJ:mass===null?null:kineticJ+potentialJ,staticPa:n(air.pressurePa),dynamicPa:separated?null:n(air.dynamicPressure),densityKgM3:n(air.density)};
+ });
+}
+function missionEvents(r){return [...(r.events??[])].sort((a,b)=>a.t-b.t)}
+function crewTimeline(r){
+ const history=r.history??[];if(!history.length)return [];
+ const end=history.at(-1).t,events=[{t:0,type:"Mission start"}];let burn=0,open=false;
+ for(const e of missionEvents(r)){
+ if(e.t<0||e.t>end+1e-8)continue;
+ let label=e.type;
+ if(e.type==="burn command started"){burn++;open=true;label="Burn "+burn+" command start";}
+ if(e.type==="burn command ended"){open=false;label="Burn "+burn+" command end";}
+ if(e.type==="fuel exhausted"){label="Fuel exhausted — thrust stops";open=false;}
+ if(e.type==="touchdown")label="Touchdown";
+ events.push({t:e.t,type:label});
+ }
+ if(open)events.push({t:end,type:"Burn "+burn+" command interrupted by mission end"});
+ events.push({t:end,type:"Mission end"});
+ const grouped=[];for(const e of events.sort((a,b)=>a.t-b.t)){const last=grouped.at(-1);if(last&&Math.abs(last.t-e.t)<1e-7)last.labels.push(e.type);else grouped.push({t:e.t,labels:[e.type]});}
+ return grouped.map((e,i)=>({...e,tag:String(i+1)}));
+}
+function numericCSV(rows){if(!rows.length)return "";const keys=Object.keys(rows[0]);const cell=v=>typeof v==="number"?(Number.isFinite(v)?String(v):""):'"'+String(v??"").replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';return [keys.join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n")}
+function drawGraph(canvas,rows,key,events=[]){
+ const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,group=GRAPH_GROUPS[key],L=88,R=W-22,T=events.some(e=>e.tag)?54:25,B=H-45;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#081925";ctx.fillRect(0,0,W,H);ctx.font="13px system-ui";ctx.fillStyle="#b4c8d4";
+ if(!rows.length){ctx.fillText("No flight history for this trial.",20,35);return}
+ const vals=rows.flatMap(r=>group.series.map(([k])=>r[k]).filter(Number.isFinite));
+ if(!vals.length){ctx.fillText("Quantity not evaluated.",20,35);return}
+ let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi===lo)hi=lo+1;
+ const end=Math.max(1,rows.at(-1).timeS),X=t=>L+(R-L)*t/end,Y=v=>B-(B-T)*(v-lo)/(hi-lo);
+ const fmt=v=>Math.abs(v)>=10000?v.toExponential(1):Number(v.toPrecision(3)).toString();
+ for(let i=0;i<=4;i++){const y=T+(B-T)*i/4,v=hi-(hi-lo)*i/4;ctx.strokeStyle="#365363";ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.fillStyle="#b4c8d4";ctx.textAlign="right";ctx.fillText(fmt(v),L-8,y+4);const x=L+(R-L)*i/4;ctx.textAlign="center";ctx.fillText(fmt(end*i/4),x,B+19)}
+ ctx.textAlign="left";ctx.fillText(group.unit,8,15);ctx.textAlign="center";ctx.fillText("Time (s)",(L+R)/2,H-7);
+ ctx.setLineDash([3,5]);ctx.strokeStyle="#70838d";for(const e of events){if(!Number.isFinite(e.t)||e.t>end)continue;ctx.beginPath();ctx.moveTo(X(e.t),T);ctx.lineTo(X(e.t),B);ctx.stroke()}ctx.setLineDash([]);
+ const colors=["#50e0ca","#ffc26b","#ff8f77"];
+ group.series.forEach(([k],i)=>{ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.setLineDash(k==="targetG"||k==="limitG"?[6,4]:[]);ctx.beginPath();let pen=false;for(const r of rows){if(!Number.isFinite(r[k])){pen=false;continue}const x=X(r.timeS),y=Y(r[k]);if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true}ctx.stroke()});ctx.setLineDash([]);
+ if(events.some(e=>e.tag)){
+  const lanes=[-Infinity,-Infinity,-Infinity];ctx.font="bold 11px system-ui";ctx.textAlign="center";
+  for(const e of events){if(!e.tag||!Number.isFinite(e.t))continue;const x=X(e.t),w=18+6*Math.max(0,e.tag.length-1);let lane=lanes.findIndex(last=>x-last>w+4);if(lane<0)lane=lanes.indexOf(Math.min(...lanes));const tx=Math.max(L+w/2,Math.min(R-w/2,x)),ty=5+lane*15;lanes[lane]=tx;ctx.strokeStyle="#9db3bf";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx,ty+14);ctx.lineTo(x,T);ctx.stroke();ctx.fillStyle="#365363";ctx.fillRect(tx-w/2,ty,w,14);ctx.fillStyle="#f1f5f9";ctx.fillText(e.tag,tx,ty+11);}
+ }
+}
+
+// Illustrative procedural scenery, NOT topographic data or collision geometry.
+const palettes={
+ "Mars":["#392b32","#c68e69","#97654e","#70412e","#a86a43","#492b24","dust"],
+ "Titan":["#583a20","#e0a65d","#a17b46","#655037","#8b6a40","#443526","haze"],
+ "Moon":["#03050b","#080b13","#777a80","#44474f","#77777a","#35363b","vacuum"],
+ "Europa":["#020510","#0c1425","#a9b9c8","#657b91","#d4dce0","#815c54","ice"],
+ "TRAPPIST-1 d":["#29141d","#a96559","#745050","#4d3439","#88645b","#39292e","hypothetical"],
+ "Earth":["#224d80","#9fc8e4","#63838c","#456c5b","#647d50","#394c35","air"],
+ "Venus":["#594326","#d4ae65","#967749","#765330","#9b7043","#4d3626","haze"],
+ "Io":["#070912","#191820","#9c8b47","#736333","#c4a85a","#65502c","vacuum"],
+ "Pluto":["#050710","#11182a","#a8a5aa","#6e6777","#b1a0a0","#514552","ice"],
+ "Mercury":["#03050b","#0a0d15","#88807b","#504943","#82766d","#423a36","vacuum"],
+ "Ganymede":["#03050b","#101827","#8a929e","#5c626e","#a0a4a8","#544f50","ice"]
+};
+const fallback=["#160f1d","#70515e","#82717b","#524652","#8b777a","#42383e","hypothetical"];
+const mod=(n,m)=>((n%m)+m)%m;
+const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function ridge(ctx,W,H,base,amp,shift,color,seed){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);for(let x=-12;x<=W+12;x+=4){const u=(x+shift)/100;const i=Math.floor(u),f=u-i,k=f*f*(3-2*f);const n=noise(i+seed)*(1-k)+noise(i+1+seed)*k;ctx.lineTo(x,base-amp*(.25+.75*n)-Math.sin(u*2.7+seed)*amp*.12)}ctx.lineTo(W,H);ctx.closePath();ctx.fill()}
+function drawLandscape(ctx,W,H,world,point,packageId,atmosphere){
+ const p=palettes[world]||fallback,alt=Math.max(0,point?.y??2000),x=point?.x??0,ground=H-48;
+ if(["Jupiter","Neptune","GJ 1214 b","K2-18 b"].includes(world)){ctx.fillStyle="#101d31";ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffc26b";ctx.font="bold 16px system-ui";ctx.fillText(world.toUpperCase()+" // NO CONFIRMED SOLID LANDING SURFACE",20,35);ctx.font="13px system-ui";ctx.fillText("Alternative mission required; no surface trajectory displayed.",20,58);return ground;}
+ const sky=ctx.createLinearGradient(0,0,0,ground);sky.addColorStop(0,p[0]);sky.addColorStop(1,p[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ if(["vacuum","ice","hypothetical"].includes(p[6])){ctx.fillStyle="#e1e8ee";for(let i=0;i<100;i++){ctx.globalAlpha=.2+noise(i)*.65;ctx.fillRect(mod(i*137.3-x*.008,W),noise(i+100)*ground*.65,i%11===0?2:1,i%11===0?2:1)}ctx.globalAlpha=1}
+ if(world==="Europa"){ctx.fillStyle="#d5b8a0";ctx.beginPath();ctx.arc(W*.78,ground*.22,42,0,Math.PI*2);ctx.fill();ctx.save();ctx.clip();ctx.fillStyle="#aa826b";for(let i=0;i<5;i++)ctx.fillRect(W*.78-45,ground*.22-35+i*17,90,6);ctx.restore()}
+ const horizon=ground-25-65/(1+alt/300);
+ ridge(ctx,W,H,horizon,65,x*.045,p[2],11);ridge(ctx,W,H,horizon+30,43,x*.15,p[3],29);
+ ctx.fillStyle=p[4];ctx.fillRect(0,ground,W,H-ground);
+ for(let i=0;i<85;i++){const xx=mod(i*97.3-x*.6,W+40)-20,yy=ground+noise(i+51)*48;const r=1+noise(i+8)*5;ctx.fillStyle=p[5];ctx.beginPath();ctx.ellipse(xx,yy,r*1.8,r*.55,0,0,Math.PI*2);ctx.fill()}
+ if(p[6]==="ice"){ctx.strokeStyle=p[5];ctx.lineWidth=1.5;for(let i=0;i<7;i++){const xx=mod(i*151-x*.6,W+100)-50;ctx.beginPath();ctx.moveTo(xx,ground);ctx.lineTo(xx+22,ground+14);ctx.lineTo(xx-9,H);ctx.stroke()}}
+ if(p[6]==="haze"||p[6]==="dust"){const haze=ctx.createLinearGradient(0,ground-150,0,ground);haze.addColorStop(0,"transparent");haze.addColorStop(1,world==="Titan"?"#e6a75a77":"#d4a17b55");ctx.fillStyle=haze;ctx.fillRect(0,ground-150,W,150)}
+ ctx.fillStyle="#06111bcc";ctx.fillRect(10,10,W-20,27);ctx.fillStyle="#f5f0e5";ctx.font="12px system-ui";ctx.fillText(world.toUpperCase()+" // "+(atmosphere?"ATMOSPHERIC DESCENT":"VACUUM DESCENT"),18,28);
+ 
+ return ground;
+}
+function drawLander(ctx,x,y,packageId,point){
+ ctx.save();ctx.translate(x,y);ctx.lineWidth=2;ctx.strokeStyle="#d7dce0";ctx.fillStyle="#c7d2d8";
+ if(packageId==="A"){ctx.beginPath();ctx.moveTo(-9,5);ctx.lineTo(-20,18);ctx.lineTo(-26,18);ctx.moveTo(9,5);ctx.lineTo(20,18);ctx.lineTo(26,18);ctx.stroke()}
+ if(packageId==="C"){ctx.strokeStyle="#ffc26b";if((point?.bagInflation??0)>0){const b=point.bagInflation;ctx.beginPath();ctx.ellipse(-13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.ellipse(13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.stroke()}else ctx.strokeRect(-18,8,36,5)}
+ if(packageId==="D"||packageId==="F"){ctx.fillStyle="#b58b50";ctx.fillRect(-13,8,26,5)}
+ ctx.fillStyle="#d7dce0";ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-10,-10);ctx.lineTo(-5,-15);ctx.lineTo(5,-15);ctx.lineTo(10,-10);ctx.lineTo(13,8);ctx.closePath();ctx.fill();ctx.fillStyle="#284b62";ctx.fillRect(-6,-8,12,6);
+ if(point?.chuteState==="torn"||point?.chute){
+ const torn=point.chuteState==="torn",damaged=point.chuteState==="damaged"||point.integrity<1,scale=Math.max(.12,point.inflation??1);
+ ctx.save();ctx.translate(0,-12);ctx.scale(scale,scale);ctx.translate(0,12);
+ const top=-70,edge=-43,span=42;
+ ctx.lineWidth=1.15;ctx.strokeStyle="#e7edf1";ctx.beginPath();
+ for(let i=0;i<=6;i++){const xx=-span+i*span/3;if((torn&&i>1)||(damaged&&!torn&&i>4))continue;ctx.moveTo(i<3?-8:8,-12);ctx.lineTo(xx,edge+Math.abs(xx)*.06);}ctx.stroke();
+ if(torn){ctx.fillStyle="#e4a64e";ctx.beginPath();ctx.moveTo(-42,-43);ctx.quadraticCurveTo(-35,-69,-18,-64);ctx.lineTo(-23,-55);ctx.lineTo(-12,-48);ctx.lineTo(-27,-47);ctx.lineTo(-30,-39);ctx.closePath();ctx.fill();ctx.strokeStyle="#ff8f77";ctx.stroke();}
+ else{for(let i=0;i<6;i++){if(damaged&&i>=4)break;const x0=-span+i*14,x1=x0+14;const y0=top+27*(x0/span)**2,y1=top+27*(x1/span)**2;ctx.beginPath();ctx.moveTo(x0,edge+Math.abs(x0)*.06);ctx.lineTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,top+27*((x0+x1)/2/span)**2-2,x1,y1);ctx.lineTo(x1,edge+Math.abs(x1)*.06);ctx.quadraticCurveTo((x0+x1)/2,edge-4,x0,edge+Math.abs(x0)*.06);ctx.fillStyle=i%2?"#f5e2bc":"#e99c40";ctx.fill();ctx.strokeStyle="#916139";ctx.stroke();}
+ if(damaged){ctx.strokeStyle="#ff8f77";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,top+3);ctx.lineTo(21,-60);ctx.lineTo(12,-54);ctx.lineTo(20,-47);ctx.lineTo(14,-42);ctx.stroke();}}
+ ctx.restore();
+ }
+ if(point?.thrust>0){ctx.rotate((90-point.angle)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
+ ctx.restore();
+}
+
+ // Visual severity heuristic only. Not a structural damage or crew injury model.
+ function impactAppearance(r){
+  if(!r||r.y!==0||!Number.isFinite(r.verticalSpeed))return "airborne";
+  if(r.packageId==="E"&&r.crane?.released)return "released";
+
+  const load=r.touchdownEstimateG??r.averageCrewG;
+  const capsule=r.sequence?.stages.find(s=>s.name==="Capsule deformation");
+  if((capsule?.crewG??0)>8||(r.hardware?.failed&&(r.residualContact?.requiredG??0)>8))return "wreck";
+  if(r.hardware?.failed||r.contact?.lateralExceeded)return "crushed";
+  if(r.stability?.tipped)return "tipped";
+  if(r.contact?.travelExceeded)return "skid";
+  if(r.packageId==="C"&&Number.isFinite(r.hardware?.reboundHeight))return "airbag";
+  if(r.contact?.slideDistance>0.1)return "slide";
+  if(load==null)return "unassessed";
+  if(load>4)return "hard";
+  return "settled";
+ }
+ function drawTouchdown(ctx,x,ground,r,progress=1){
+  const state=impactAppearance(r),dir=Math.sign(r.vx)||1,amount=Math.max(0,Math.min(1,progress));
+  if(state==="airborne")return;
+  if(state==="released")return;
+  if(state==="airbag"){drawAirbagContact(ctx,x,ground,r,amount);return;}
+  ctx.save();ctx.translate(x,ground);
+  const skid=state==="skid"||state==="wreck"||state==="slide";
+  if(skid){ctx.strokeStyle="#3b2927";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(dir*65*amount,3);ctx.stroke();ctx.translate(dir*65*amount,0)}
+  if(state==="wreck"||state==="crushed"){
+   ctx.fillStyle="#c2a18b";for(let i=0;i<18;i++){const dx=(noise(i+3)-.5)*100*amount,dy=-noise(i+40)*22*Math.sin(Math.PI*amount);ctx.fillRect(dx,dy-3,2+noise(i)*6,2)}
+   ctx.fillStyle="#747b7e";ctx.beginPath();ctx.moveTo(-23,0);ctx.lineTo(-18,-9);ctx.lineTo(-4,-13);ctx.lineTo(8,-6);ctx.lineTo(20,-10);ctx.lineTo(25,0);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="#343e43";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-9);ctx.lineTo(-5,-3);ctx.lineTo(2,-9);ctx.lineTo(10,0);ctx.stroke();
+   if(state==="wreck"){ctx.fillStyle="#b7c1c4";ctx.fillRect(-37,-5,12,4);ctx.fillRect(28,-4,9,3);ctx.fillStyle="#34546b";ctx.fillRect(5,-6,7,3)}
+   else if(r.packageId==="A"){ctx.strokeStyle="#b9c2c7";ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-28,0);ctx.moveTo(12,-5);ctx.lineTo(25,0);ctx.stroke()}
+   else if(r.packageId==="C"){ctx.strokeStyle="#c49a61";ctx.beginPath();ctx.ellipse(-21,-2,12,3,0,0,Math.PI*2);ctx.ellipse(21,-2,12,3,0,0,Math.PI*2);ctx.stroke()}
+  }else{ctx.rotate(state==="tipped"?dir*Math.PI/2*amount:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
+  if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
+  ctx.restore();
+  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",tipped:"LANDER TIP-OVER",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — CREW LOAD ABOVE TARGET",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
+ }
+
+ // Close-up schematic: vertical and horizontal scales are intentionally enlarged.
+ function drawCraneCloseup(ctx,W,H,p,r){
+  const x=W*.68,y=H-48,stage=p.stageY??p.y,dx=(p.stageX??p.x)-p.x;
+  const px=x,py=y-18-Math.max(0,p.y)*3,stageX=x+Math.max(-W*.2,Math.min(W*.2,dx*3)),stageY=Math.max(55,y-38-stage*3);
+  ctx.save();ctx.fillStyle="#06111be8";ctx.fillRect(W*.43,43,W*.55,H-67);
+  ctx.strokeStyle="#70838d";ctx.beginPath();ctx.moveTo(W*.44,y);ctx.lineTo(W*.97,y);ctx.stroke();
+  if(p.phase==="lowering"){ctx.strokeStyle="#e4dfd4";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(stageX-12,stageY+7);ctx.lineTo(px-8,py-10);ctx.moveTo(stageX+12,stageY+7);ctx.lineTo(px+8,py-10);ctx.stroke()}
+  drawLander(ctx,px,py,"E",{});
+  ctx.save();ctx.translate(stageX,stageY);ctx.fillStyle="#aabcc6";ctx.fillRect(-24,-8,48,15);ctx.fillStyle="#607e91";ctx.fillRect(-10,-15,20,8);
+  if(p.thrust>0){ctx.fillStyle="#ffbc66";for(const i of [-17,17]){ctx.beginPath();ctx.moveTo(i-4,7);ctx.lineTo(i,12+15*p.thrust/50000);ctx.lineTo(i+4,7);ctx.fill()}}ctx.restore();
+  ctx.fillStyle="#50e0ca";ctx.font="bold 12px system-ui";ctx.fillText(p.phase==="departure"?"TETHER RELEASED / STAGE DEPARTURE":"SKY CRANE / CONTROLLED LOWERING",W*.45,61);
+  ctx.fillStyle="#e0e7eb";ctx.font="11px system-ui";ctx.fillText("Enlarged schematic • recorded positions",W*.45,76);
+  ctx.fillText("Tension: "+(Number.isFinite(p.tension)?Math.round(p.tension)+" N":"not sampled"),W*.45,92);ctx.restore();
+ }
+ function drawAirbagContact(ctx,x,ground,r,progress){
+  const h=r.hardware,compression=h.compression??0,stroke=h.stroke||1;
+  const phase=Math.min(1,Math.max(0,progress)),squeeze=phase<.35?Math.sin(phase/.35*Math.PI/2):Math.max(0,1-(phase-.35)/.2);
+  const hops=r.hops?.hops??[],elapsed=r.hops?.elapsed??0,bt=Math.max(0,(phase-.55)/.45)*elapsed,hop=phase>.55&&phase<1?hops.find(q=>bt>=q.start&&bt<q.start+q.duration):null;const d=hop?bt-hop.start:0,lift=hop?Math.max(0,hop.upSpeed*d-.5*r.g*d*d)*20:0;
+  ctx.save();ctx.translate(x,ground-lift);ctx.fillStyle="#d2a35f";ctx.strokeStyle="#ffd092";ctx.lineWidth=2;
+  const ry=10-6*squeeze*Math.min(1,compression/stroke);
+  for(const a of [-13,13]){ctx.beginPath();ctx.ellipse(a,-ry,13+3*squeeze,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  drawLander(ctx,0,-2*ry-8,"B",{});ctx.restore();
+  ctx.fillStyle="#06111be8";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,460),27);ctx.fillStyle="#ffc26b";ctx.font="bold 13px system-ui";ctx.fillText("AIRBAG COMPRESSION / REBOUND",20,63);
+ }
+
+const $=id=>document.getElementById(id), num=id=>{const v=$(id).value;if(v.trim()===""||!Number.isFinite(Number(v)))throw Error("Enter a valid number for "+id);return Number(v)}, fmt=(v,d=2)=>v==null||!Number.isFinite(v)?"Not evaluated":v.toFixed(d);
+const worlds=[EARTH,...WORLDS], canvas=$("view"),ctx=canvas.getContext("2d");let burns=[],trials=[],active=null,frame=0,playing=false,last=0,clock=0;
+function option(el,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;el.append(o)}
+worlds.forEach((w,i)=>option($("world"),i,w.name));Object.entries(PACKAGES).forEach(([id,p])=>option($("pkg"),id,id+" — "+p.name));$("world").value=worlds.findIndex(w=>w.name==="Mars");
+function metrics(el,rows){el.replaceChildren();for(const [label,value] of rows){const row=document.createElement("div"),a=document.createElement("span"),b=document.createElement("b");row.className="metric";a.textContent=label;b.textContent=value;row.append(a,b);el.append(row)}}
+function baselineProfile(w){const a=researchScenario(w.name,"thin",w.g),b=researchScenario(w.name,"dense",w.g);if(!a||!b)return null;const pressurePa=(a.pressurePa+b.pressurePa)/2,tempK=(a.tempK+b.tempK)/2,molarMass=(a.molarMass+b.molarMass)/2,R=8.314462618;return {pressurePa,tempK,molarMass,rho0:pressurePa*molarMass/(R*tempK),scaleHeight:R*tempK/(molarMass*w.g),label:"Fixed classroom baseline — midpoint of two research-informed atmospheric assumptions",source:a.source,baselineInputs:[a,b]};}
+function autoAtmosphere(w){return referenceProfile(w.name,w.g)?"preset":baselineProfile(w)?"baseline":"vacuum";}
+function preset(){const w=worlds[+$("world").value],mode=$("atm").value;return mode==="preset"?referenceProfile(w.name,w.g):mode==="baseline"?baselineProfile(w):null;}
+function update(){$("equipmentSpecs").textContent=equipmentSpecs($("pkg").value).map(c=>c.name+": "+c.construction+"; "+(c.minK==null?"≤ "+c.maxK:c.minK+"–"+c.maxK)+" K").join(" • ")+" . Fictional assembly operating bands; not ambient temperature or certified material limits.";const w=worlds[+$("world").value],p=PACKAGES[$("pkg").value];$("worldInfo").textContent="Gravity: "+fmt(w.g)+" m/s² • "+w.atmosphere+" • Surface: "+w.surface+". "+missionFeasibility(w).reason;const evidence=ENVIRONMENT_EVIDENCE[w.name];$("worldResearch").textContent="";if(evidence)$("worldResearch").textContent=" Published reference: "+(evidence.referencePressurePa?"1 bar atmospheric reference (not ground)":evidence.pressurePa==null?"surface pressure unknown or negligible":evidence.pressurePa<1?evidence.pressurePa.toExponential(2)+" Pa":(evidence.pressurePa/1000).toPrecision(4)+" kPa")+". "+evidence.gas+(evidence.brightnessTempK?" Brightness temperature: "+evidence.brightnessTempK+" K (not surface air temperature).":"")+(evidence.equilibriumTempK?" Equilibrium temperature: "+evidence.equilibriumTempK+" K (not measured surface temperature).":"")+". Source: "+evidence.source+" • Source review: "+SOURCE_AUDIT[w.name]; $("massInfo").textContent="3,200 kg dry + 800 kg fuel + "+p.mass+" kg equipment = "+(4000+p.mass)+" kg. Stopping distance: "+(p.crush??($("pkg").value==="B"?"0.10 (estimated)":"not specified"))+(p.crush||$("pkg").value==="B"?" m":"")+".";
+metrics($("setupStats"),[["Local gravity",fmt(w.g,3)+" m/s²"],["Initial wet mass",4000+p.mass+" kg"],["Dry mass",3200+p.mass+" kg"],["Fuel mass","800 kg"],["Max commanded thrust",p.powered?"50,000 N":"Unavailable"],["Full thrust fuel flow",p.powered?fmt(BASE.thrust/(BASE.isp*BASE.g0),2)+" kg/s":"Unavailable"],["Initial thrust / weight",p.powered?fmt(BASE.thrust/((4000+p.mass)*w.g),2):"Unavailable"],["Impact stroke",p.crush==null?"Not specified":p.crush+" m"]]);
+$("craneControls").hidden=$("pkg").value!=="E";$("bagControls").hidden=$("pkg").value!=="C";$("atm").value=autoAtmosphere(w);$("air").hidden=$("atm").value==="vacuum";const chosen=preset();if(chosen){$("rho").value=chosen.rho0;$("scale").value=chosen.scaleHeight;$("airSource").value=chosen.label+"; "+(chosen.source??"Scenario assumptions, not measured conditions.")}for(const id of ["rho","scale","airSource"])$(id).readOnly=!!chosen;$("chuteBox").hidden=!p.chute||$("atm").value==="vacuum";$("chuteUnavailable").hidden=!p.chute||$("atm").value!=="vacuum";$("commandHint").textContent="Set the commands for your selected landing package, then run the mission. Fixed equipment activates automatically.";$("airSummary").textContent=chosen?($("atm").value==="baseline"?"Estimated baseline atmosphere. ":"Destination reference atmosphere. ")+"Surface density: "+fmt(chosen.rho0,3)+" kg/m³.":w.surface==="none"||w.surface==="unconfirmed"?"No confirmed solid landing site.":"Vacuum / no-drag approximation.";$("burnControls").hidden=!p.powered;$("noBurnControls").hidden=p.powered;if(!p.chute)$("chute").checked=false;
+}
+metrics($("fixed"),[["Initial altitude","2,000 m"],["Initial vertical velocity","−60 m/s"],["Initial horizontal velocity","+20 m/s"],["Maximum thrust","50,000 N"],["Specific impulse","300 s"],["Fuel reserve goal","80 kg"],["Crew load target / limit","4 g / 8 g"]]);
+["world","pkg"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="world")$("advancedAir").open=false;resetLandingCommands();update();clearPreview()}));
+function validatedBurnPlan(items){
+ const plan=items.map((b,i)=>{if(![b.start,b.duration,b.throttle,b.angle].every(Number.isFinite)||b.start<0||b.duration<=0||b.throttle<0||b.throttle>1)throw Error("Check burn "+(i+1)+": enter valid timing, duration, throttle (0–100%) and direction.");return {...b,angle:((b.angle%360)+360)%360};}).sort((a,b)=>a.start-b.start);
+ for(let i=1;i<plan.length;i++)if(plan[i].start<plan[i-1].start+plan[i-1].duration-1e-9)throw Error("Burns overlap. Adjust start times or durations; the spacecraft has one engine.");
+ return plan;
+}
+function showBurns(){
+ const list=$("burnList");list.replaceChildren();
+ if(!burns.length){const msg=document.createElement("p");msg.className="muted";msg.textContent="No burns — unpowered descent.";list.append(msg);}
+ burns.forEach((b,i)=>{
+ const row=document.createElement("div"),heading=document.createElement("div"),title=document.createElement("b"),del=document.createElement("button"),fields=document.createElement("div");
+ row.className="trial";heading.className="burn-heading";title.textContent="Burn "+(i+1);del.className="burn-remove";del.textContent="× Remove";del.type="button";del.onclick=()=>{burns.splice(i,1);showBurns()};heading.append(title,del);fields.className="two";
+ for(const [key,label,min,max,factor] of [["start","Start time (s)",0,null,1],["duration","Duration (s)",.01,null,1],["throttle","Throttle (%)",0,100,100],["angle","Applied thrust (°)",null,null,1]]){
+ const wrap=document.createElement("label"),input=document.createElement("input");wrap.textContent=label;input.type="number";input.step="any";if(min!==null)input.min=String(min);if(max!==null)input.max=String(max);input.value=Number.isFinite(b[key])?String(b[key]*factor):"";input.setAttribute("aria-label","Burn "+(i+1)+" "+label);input.oninput=()=>{b[key]=input.value.trim()===""?NaN:Number(input.value)/factor;$("error").textContent=""};wrap.append(input);if(key==="angle"){
+ wrap.className="angle-field";const dial=document.createElement("canvas");dial.width=120;dial.height=120;dial.className="direction-dial";dial.tabIndex=0;dial.setAttribute("role","slider");dial.setAttribute("aria-label","Burn "+(i+1)+" thrust direction");dial.setAttribute("aria-valuemin","0");dial.setAttribute("aria-valuemax","359");
+ const directionText=document.createElement("small");directionText.style.display="block";directionText.style.textAlign="center";directionText.style.color="#50e0ca";
+ const paint=()=>{const c=dial.getContext("2d"),angle=Number.isFinite(b.angle)?b.angle:90,deg=((angle%360)+360)%360,rad=deg*Math.PI/180;
+ const names=["Right","Up-right","Up","Up-left","Left","Down-left","Down","Down-right"],name=names[Math.round(deg/45)%8];
+ c.clearRect(0,0,120,120);c.lineWidth=1;c.strokeStyle="#365363";c.beginPath();c.arc(60,60,40,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(20,60);c.lineTo(100,60);c.moveTo(60,20);c.lineTo(60,100);c.stroke();c.fillStyle="#b4c8d4";c.font="11px system-ui";c.textAlign="center";for(const [n,xx,yy] of [["90",60,12],["0",111,64],["180",10,64],["270",60,115]])c.fillText(n,xx,yy);
+ c.save();c.translate(60,60);c.rotate(-rad);
+ // Positive local x is applied force; negative local x is exhaust.
+ c.fillStyle="#ff974e";c.beginPath();c.moveTo(-11,-6);c.lineTo(-35,0);c.lineTo(-11,6);c.closePath();c.fill();
+ c.fillStyle="#ffe0a0";c.beginPath();c.moveTo(-12,-3);c.lineTo(-25,0);c.lineTo(-12,3);c.closePath();c.fill();
+ c.strokeStyle="#50e0ca";c.fillStyle="#50e0ca";c.lineWidth=3;c.beginPath();c.moveTo(10,0);c.lineTo(36,0);c.stroke();c.beginPath();c.moveTo(40,0);c.lineTo(30,-6);c.lineTo(30,6);c.closePath();c.fill();c.restore();
+ // Upright spacecraft symbol, not a commanded attitude.
+ c.fillStyle="#b4c8d4";c.beginPath();c.moveTo(52,68);c.lineTo(54,53);c.lineTo(58,49);c.lineTo(62,49);c.lineTo(66,53);c.lineTo(68,68);c.closePath();c.fill();c.fillStyle="#193b4d";c.fillRect(56,54,8,6);
+ directionText.textContent=name+" ("+Number(deg.toFixed(2))+"°)";dial.setAttribute("aria-valuenow",String(deg));dial.setAttribute("aria-valuetext",name+" "+deg+" degrees, applied thrust");};
+ const setAngle=n=>{b.angle=((n%360)+360)%360;input.value=String(b.angle);$("error").textContent="";paint()};
+ const pointer=e=>{const rect=dial.getBoundingClientRect(),dx=e.clientX-rect.left-rect.width/2,dy=rect.top+rect.height/2-e.clientY;if(Math.hypot(dx,dy)>4)setAngle(Math.round(Math.atan2(dy,dx)*180/Math.PI));};
+ dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);pointer(e)};dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))pointer(e)};dial.onkeydown=e=>{if(["ArrowLeft","ArrowUp","ArrowRight","ArrowDown"].includes(e.key)){e.preventDefault();setAngle((Number.isFinite(b.angle)?b.angle:90)+(["ArrowLeft","ArrowUp"].includes(e.key)?1:-1)*(e.shiftKey?15:1))}};
+ const old=input.oninput;input.oninput=()=>{old();paint()};wrap.append(dial,directionText);paint();
+ }fields.append(wrap);
+ }
+ row.append(heading,fields);list.append(row);
+ });
+}
+$("add").onclick=()=>{const end=Math.max(0,...burns.map(b=>Number.isFinite(b.start+b.duration)?b.start+b.duration:0));burns.push({start:end,duration:5,throttle:1,angle:90});showBurns()};
+$("clear").onclick=()=>{burns=[];showBurns()};
+showBurns();
+function draw(point,path=[],impactProgress=1){
+ const W=canvas.width,H=canvas.height,w=active?.world||worlds[+$("world").value].name,pkg=active?.result.packageId||$("pkg").value;
+ const ground=drawLandscape(ctx,W,H,w,point,pkg,active?active.result.atmosphere:preset());
+ if(["none","unconfirmed"].includes(active?.result.surface??worlds[+$("world").value].surface))return;
+ const all=active?.result.history||path,minX=Math.min(0,...all.map(p=>p.x)),maxX=Math.max(100,...all.map(p=>p.x)),maxY=Math.max(2000,...all.map(p=>p.y));
+ const sx=x=>75+(x-minX)/(maxX-minX)*(W-150),sy=y=>ground-18-y/maxY*(ground-100);
+ ctx.font="12px system-ui";ctx.strokeStyle="#e4edf04a";ctx.fillStyle="#f5f0e5";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=maxY*i/4;ctx.beginPath();ctx.moveTo(55,sy(y));ctx.lineTo(W-15,sy(y));ctx.stroke();ctx.fillText(Math.round(y)+" m",5,sy(y)-4)}
+ ctx.strokeStyle="#50e0ca";ctx.lineWidth=2;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.stroke();
+ if(point?.phase==="lowering"||point?.phase==="departure"||point?.phase==="crane-fall"&&point.y>0){drawLander(ctx,sx(point.x),sy(point.y),pkg,{});drawCraneCloseup(ctx,W,H,point,active.result)}else if(point?.y===0&&active?.result.y===0)drawTouchdown(ctx,sx(point.x),ground,active.result,impactProgress);else if(point)drawLander(ctx,sx(point.x),sy(point.y),pkg,point);
+ if(point?.y>0&&["damaged","torn"].includes(point.chuteState)){ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(W-24,440),30);ctx.font="bold 14px system-ui";ctx.fillStyle="#ff8f77";ctx.fillText(point.chuteState==="torn"?"PARACHUTE TORN — DRAG LOST":"PARACHUTE DAMAGED — REDUCED DRAG",20,65);}
+}
+const astronautIcon='<svg viewBox="0 0 36 42" aria-hidden="true"><rect x="8" y="2" width="20" height="20" rx="9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="7" width="14" height="9" rx="4" fill="currentColor" opacity=".8"/><path d="M10 24H26L31 37H5Z" fill="currentColor" opacity=".8"/><path d="M13 26V37M23 26V37" stroke="#102635" stroke-width="2"/></svg>';
+const skullIcon='<svg viewBox="0 0 36 42" aria-hidden="true"><path d="M18 3C9 3 4 9 4 18c0 6 3 10 8 12v7h12v-7c5-2 8-6 8-12C32 9 27 3 18 3Z" fill="currentColor"/><ellipse cx="11.5" cy="18" rx="4.2" ry="5" fill="#102635"/><ellipse cx="24.5" cy="18" rx="4.2" ry="5" fill="#102635"/><path d="M18 23l-3 5h6Z" fill="#102635"/><path d="M15 32v5m6-5v5" stroke="#102635" stroke-width="1.5"/></svg>';
+function crewState(state,label){const el=$("crewDisplay");if(el.dataset.state!==state||!el.innerHTML){el.innerHTML=(state==="lost"?skullIcon:astronautIcon).repeat(4);}el.dataset.state=state;el.setAttribute("aria-label",state==="lost"?"Four crew lost": "Four crew members");$("crewCaption").textContent=label;}
+crewState("good","Crew aboard • awaiting launch");
+function telemetry(p){const pkg=active?.result.packageId??$("pkg").value;const rows=[["Time",fmt(p.t,1)+" s"],["Altitude",fmt(p.y,1)+" m"],["Vertical velocity",fmt(p.vy)+" m/s"],["Horizontal velocity",fmt(p.vx)+" m/s"],["Fuel",fmt(p.fuel,1)+" kg"],["Crew support load",fmt(p.crewG)+" g"]];if(PACKAGES[pkg].powered)rows.push(["Thrust",fmt(p.thrust,0)+" N"]);if(PACKAGES[pkg].chute)rows.push(["Parachute",p.chuteState??"Stowed"]);if(pkg==="C")rows.push(["Airbag inflation",fmt((p.bagInflation??0)*100,0)+"%"]);metrics($("live"),rows);$("fuelGauge").value=p.fuel??800;$("loadGauge").value=Math.min(8,p.crewG??0);if(playing)crewState(p.crewG>8?"bad":p.crewG>4?"caution":"good",p.crewG>8?"Flight load above 8 g limit":p.crewG>4?"Flight load above target":"Four crew aboard • descent in progress");const ev=(active?.result.events??[]).filter(e=>e.t<=p.t).slice(-5);$("liveEvents").replaceChildren();for(const e of ev){const d=document.createElement("div");d.textContent=fmt(e.t,1)+" s — "+(e.burnNumber?"Burn "+e.burnNumber+" "+(e.type.includes("started")?"started":"ended"):(e.type??e.label??e.message??"Flight event"));$("liveEvents").append(d)}}
+function hideDebrief(){ $("burnExecution").hidden=true; $("burnExecution").replaceChildren(); $("crewOutcome").hidden=true; $("status").textContent="Mission in progress";$("status").dataset.tone="";$("summaryResults").replaceChildren();$("nextSteps").hidden=true;$("technicalResults").hidden=true;$("pressureFailureIcon").hidden=true;$("trials").hidden=false;$("instrumentPanel").hidden=!trials.length;$("saveNotes").disabled=true;crewState("good","Four crew aboard • descent in progress");}
+function finishDebrief(){if(!active)return;showResult(active.result);showCrewOutcome(active.result);$("trials").hidden=false;$("instrumentPanel").hidden=false;$("burnExecution").hidden=!active.result.burnExecution?.length;showTrials();refreshGraph();const tone=$("status").dataset.tone;crewState(active.result.missionOutcome?.crewStatus==="Crew lost"?"lost":tone==="bad"?"bad":tone==="good"?"good":"caution",active.result.missionOutcome?.crewStatus??"Crew protection failed");}
+function drawContactPlot(r){
+ const box=$("contactPlot"),stages=(r.sequence?.stages??[]).filter(s=>s.stroke>0&&s.duration>0);box.hidden=!stages.length;if(!stages.length)return;
+ const c=$("contactGraph"),ctx=c.getContext("2d"),W=c.width,H=c.height,L=72,R=W-18,T=18,B=H-40,end=stages.at(-1).end,peak=Math.max(8,...stages.map(s=>s.crewG)),max=peak*1.12,x=t=>L+t/end*(R-L),y=g=>B-g/max*(B-T);
+ ctx.clearRect(0,0,W,H);ctx.fillStyle="#081925";ctx.fillRect(0,0,W,H);ctx.font="12px system-ui";ctx.textAlign="right";
+ for(let i=0;i<=4;i++){const g=max*i/4;ctx.strokeStyle="#365363";ctx.beginPath();ctx.moveTo(L,y(g));ctx.lineTo(R,y(g));ctx.stroke();ctx.fillStyle="#b4c8d4";ctx.fillText(fmt(g,1)+" g",L-7,y(g)+4)}
+ for(const [g,color] of [[4,"#ffc26b"],[8,"#ff8f77"]]){ctx.strokeStyle=color;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(L,y(g));ctx.lineTo(R,y(g));ctx.stroke();}ctx.setLineDash([]);
+ for(const [i,s] of stages.entries()){const color=s.name==="Capsule deformation"?"#ff8f77":"#50e0ca",split=Math.min(s.start+(s.lateralDuration??s.duration),s.end),segments=[[s.start,split,s.crewG],[split,s.end,s.verticalG??s.crewG]];ctx.strokeStyle=color;ctx.lineWidth=2;for(const [a,b,g] of segments){if(b<=a)continue;ctx.fillStyle=color+"33";ctx.fillRect(x(a),y(g),x(b)-x(a),B-y(g));ctx.beginPath();ctx.moveTo(x(a),y(g));ctx.lineTo(x(b),y(g));ctx.stroke();}ctx.fillStyle=color;ctx.textAlign="center";ctx.fillText(String(i+1),x((s.start+s.end)/2),T+12);}
+ ctx.fillStyle="#b4c8d4";ctx.textAlign="center";for(let i=0;i<=4;i++)ctx.fillText(fmt(end*1000*i/4,2),x(end*i/4),B+17);ctx.fillText("Milliseconds after touchdown",W/2,H-6);
+ $("contactLegend").textContent=stages.map((s,i)=>(i+1)+". "+s.name+" — "+fmt(s.crewG,2)+" g, "+fmt(s.duration*1000,2)+" ms").join(" • ")+" • Surface sliding is reported separately.";
+}
+function showCrewOutcome(r){drawContactPlot(r);const rows=flightData(r);$("crewOutcome").hidden=!rows.length;if(!rows.length)return;const timeline=crewTimeline(r);drawGraph($("crewGraph"),rows,"crew",timeline);$("crewTimeline").replaceChildren();for(const e of timeline){const tag=document.createElement("span");tag.textContent=e.tag+" • "+fmt(e.t,2)+" s — "+e.labels.join(" / ");$("crewTimeline").append(tag);}const contact=r.touchdownEstimateG??(r.packageId==="C"?r.airbagPeakG:r.contact?.combinedG??r.averageCrewG);const flightPeak=Math.max(r.peakFlightG??0,r.peakFailureG??0);metrics($("crewOutcomeStats"),[["Peak modeled flight load",fmt(flightPeak,2)+" g"],[r.sequence?"Peak modeled contact load":r.hardware?.failed?"Estimated required stopping load after equipment failure":r.capsuleEstimate?"Estimated required touchdown load":r.packageId==="C"?"Estimated touchdown load":"Modeled average touchdown support load",Number.isFinite(contact)?fmt(contact,2)+" g":"Not evaluated"],...(r.sequence?[["Contact time above 8 g",fmt(r.sequence.above8,3)+" s"],["Contact stages",r.sequence.stages.map(s=>s.name+" ("+fmt(s.crewG,2)+" g)").join(" → ")||"No compression"]]:[]),["Highest assessed crew load",Number.isFinite(r.assessedG)?fmt(r.assessedG,2)+" g":"Not fully evaluated"],["Flight time above 4 g",fmt(r.crewExposure?.flight4,3)+" s"],["Flight time above 8 g",fmt(r.crewExposure?.flight8,3)+" s"],["Contact time above 4 g",r.crewExposure?.contact4==null?"Not resolved":fmt(r.crewExposure.contact4,3)+" s"]]);}
+function stop(){playing=false;cancelAnimationFrame(frame);$("pause").textContent=active?.result.history?.length&&clock<active.result.t?"Resume replay":"Replay";$("pause").disabled=!active?.result.history?.length}
+function tick(now){if(!playing)return;const h=active.result.history;clock+=Math.min(.1,(now-last)/1000)*Number($("speed").value);last=now;let i=0;while(i+1<h.length&&h[i+1].t<=clock)i++;draw(h[i],h.slice(0,i+1));telemetry(h[i]);if(i===h.length-1){if(active.result.y===0){const progress=Math.min(1,(clock-active.result.t)/Number($("speed").value)/(active.result.packageId==="C"?1.8:.65));draw(h[i],h.slice(0,i+1),Math.max(0,progress));if(progress<1){frame=requestAnimationFrame(tick);return}}stop();finishDebrief();return}frame=requestAnimationFrame(tick)}
+function replay(){if(!active?.result.history?.length)return;cancelAnimationFrame(frame);clock=0;hideDebrief();playing=true;last=performance.now();$("pause").disabled=false;$("pause").textContent="Pause replay";frame=requestAnimationFrame(tick)}
+$("pause").onclick=()=>{if(playing){stop();return}if(active?.result.history&&clock<active.result.t){playing=true;last=performance.now();$("status").textContent="Mission in progress";$("pause").textContent="Pause replay";frame=requestAnimationFrame(tick)}else replay()};$("reset").onclick=()=>{clock=0;stop();if(active?.result.history?.length){hideDebrief();$("status").textContent="Replay rewound — press Resume replay or New trial";const p=active.result.history[0];draw(p,[p]);telemetry(p)}};
+function pressureFailure(e){return !!e?.limits&&((e.maxInward!=null&&e.maxInward>e.limits.maxInwardPa)||(e.maxOutward!=null&&e.maxOutward>e.limits.maxOutwardPa))}
+function clearPreview(){ $("burnExecution").hidden=true;$("burnExecution").replaceChildren();$("crewOutcome").hidden=true;stop();active=null;clock=0;$("trials").hidden=false;$("instrumentPanel").hidden=false;showTrials();crewState("good","Four crew aboard • awaiting launch");$("pause").disabled=true;$("status").textContent="Ready for a new mission";$("status").dataset.tone="";$("pressureFailureIcon").hidden=true;$("summaryResults").replaceChildren();$("nextSteps").hidden=true;$("technicalResults").hidden=true;$("saveNotes").disabled=true;$("error").textContent="";$("replayLabel").textContent="New setup — previous runs saved in Trial history.";draw({x:0,y:2000},[]);telemetry({t:0,x:0,y:2000,vx:20,vy:-60,fuel:800,crewG:0,thrust:0});}
+function crewExposure(r){const flight4=r.timeAbove4g??null,flight8=r.timeAbove8g??null,contact4=r.sequence?.above4??null,contact8=r.sequence?.above8??null;return {flight4,flight8,contact4,contact8,flightPeak:Math.max(r.peakFlightG??0,r.peakFailureG??0),contactPeak:r.touchdownEstimateG??r.airbagPeakG??r.contact?.combinedG??r.averageCrewG??null};}
+function studentSummary(r){r.crewExposure=crewExposure(r);
+ const alt=r.feasibility?.kind==="alternative",pressure=pressureFailure(r.environment),thermal=!!r.thermal?.firstLimit,load=r.assessedG,failed=!!r.hardware?.failed||!!r.contact?.lateralExceeded||!!r.contact?.travelExceeded,craneFail=r.packageId==="E"&&(!r.crane?.released||!r.crane?.cleared),over=Number.isFinite(load)&&load>8,unresolved=load==null;
+ const appearance=impactAppearance(r),wreck=appearance==="wreck",crushed=appearance==="crushed";
+ const lateralRisk=!!r.stability?.tipped,lateralFail=!!r.stability?.tipped;
+ const bad=pressure||thermal||wreck||crushed||over||failed||craneFail||lateralFail||r.y!==0;
+ $("status").textContent=alt?"Alternative mission required":pressure?"Hull pressure limit exceeded":thermal?"Thermal limit exceeded":wreck?"MISSION FAILED — HIGH-ENERGY IMPACT":crushed?"MISSION FAILED — LANDER CRUSHED":over?"Crew load exceeds 8 g limit":failed?"Landing equipment capacity exceeded":craneFail?"Sky crane landing not completed":r.y!==0?"MISSION FAILED — TOUCHDOWN NOT COMPLETED":lateralFail?"MISSION FAILED — TIP-OVER":unresolved?"MISSION FAILED — LANDING PROTECTION UNAVAILABLE":load>4||lateralRisk?"HARD LANDING — IMPROVEMENT REQUIRED":"LANDING SUCCESSFUL";
+ $("status").dataset.tone=alt?"":bad||unresolved?"bad":load>4||lateralRisk?"":"good";
+ r.missionOutcome={label:$("status").textContent,crewStatus:alt?"No landing attempted":wreck?"Crew lost":bad?"Crew protection criteria exceeded":unresolved?"Crew protection failed":load>4||lateralRisk?"Crew at risk":"Crew protection target met",impactAppearance:appearance,crashRule:"Classroom catastrophic outcome: capsule deformation load exceeds 8 g, including residual contact after equipment failure. Not a biological injury threshold. Tip-over uses conditional edge-pivot calculation."};
+ const rows=alt?[]:[[r.y>0?"Final vertical velocity":"Vertical touchdown speed",fmt(r.y>0?r.vy:r.verticalSpeed)+" m/s"],[r.y>0?"Final horizontal velocity":"Horizontal touchdown speed",fmt(r.y>0?r.vx:r.horizontalSpeed)+" m/s"],[r.sequence?"Highest modeled crew load":r.capsuleEstimate?"Estimated required crew load":"Modeled crew load",Number.isFinite(load)?fmt(load,2)+" g":"Not evaluated"],[r.y>0?"Final kinetic energy":"Impact kinetic energy",fmt(r.y>0?.5*r.finalMass*(r.vx*r.vx+r.vy*r.vy):r.impactKE,0)+" J"],["Crew target / limit","4 g / 8 g"],["Fuel remaining",fmt(r.fuel,1)+" kg"],["Fuel reserve (80 kg)",r.reserveMet==null?"Not evaluated":r.reserveMet?"Met":"Not met"]];
+ if(r.deployment||r.chuteRequested)rows.push(["Parachute",r.chuteState??"Not evaluated"]);
+ if(r.packageId==="C")rows.push(["Airbag inflation",r.hardware?.bagInflation==null?"Not evaluated":fmt(r.hardware.bagInflation*100,0)+"%"]);
+ if(r.stability?.tipped)rows.push(["Landing stability","Tip-over"]);if(r.packageId==="C"&&r.hops)rows.push(["Airbag hops",String(r.hops.hops.length)]);if(r.packageId==="E"){rows.push(["Payload released",r.crane?.released?"Yes":"No"]);if(r.crane?.failedAltitude!=null)rows.push(["Lowering failure altitude",fmt(r.crane.failedAltitude,2)+" m"]);if(r.crane?.released)rows.push(["Descent stage clearance",r.crane.cleared?"Achieved":"Not achieved"]);}
+ metrics($("summaryResults"),rows.filter(row=>!String(row[1]).startsWith("Not evaluated")));
+ const why=[],next=[];
+ if(alt){why.push(r.feasibility.reason);next.push("What evidence about this destination affects the feasibility of a surface landing?")}
+ else{
+ if(pressure){why.push("Pressure differential exceeds the fictional hull rating.");next.push("Compare the external pressure and the hull pressure rating. Which part of the mission exceeded that rating?")}
+ if(thermal){why.push("A modeled temperature crossed an equipment limit.");next.push("Examine the temperature history, exposure time and equipment limits.")}
+ if(wreck||crushed){why.push((wreck?"Catastrophic capsule impact. ":"Landing equipment capacity exceeded. ")+"Combined impact speed: "+fmt(Math.hypot(r.verticalSpeed,r.horizontalSpeed??0),1)+" m/s.");next.push("Examine the velocity history and kinetic energy at touchdown.");}
+ if(over){const e=r.crewExposure;why.push("Crew load exceeded 8 g. "+(e.flight8>0?"Flight exposure: "+fmt(e.flight8,3)+" s. ":"")+(e.contact8>0?"Contact exposure: "+fmt(e.contact8,3)+" s.":""));next.push("When did the greatest crew load occur: during flight or at touchdown? Examine the crew-load graph and mission events.")}
+ if(failed){why.push("Impact or lateral motion exceeded equipment capacity.");next.push("Compare the impact energy and motion at contact with the landing equipment specifications.")}
+ if(craneFail){why.push(r.crane?.status??"Capture conditions were not achieved.");if(r.crane?.failedAltitude!=null)why.push("Controlled lowering ended at "+fmt(r.crane.failedAltitude,2)+" m; the payload fell to the surface.");if(r.crane?.released&&!r.crane.cleared)why.push("Payload touched down, but the descent stage did not clear the landing area.");next.push("Examine altitude, velocity and fuel at the attempted crane activation.")}
+ if(r.chuteState==="torn"||r.chuteState==="damaged"){why.push("The canopy was "+r.chuteState+".");next.push("Examine the deployment event and dynamic pressure at that point in the flight.")}
+ if(PACKAGES[r.packageId]?.chute&&!r.deployment){why.push(r.atmosphere?"Parachute did not deploy during descent.":"Parachute provided no braking in the selected environment.");if(r.packageId==="F")why.push("This package has no powered braking.");next.push("Compare the parachute commands, flight events and destination atmosphere.");}
+ if(r.capsuleEstimate)why.push("Estimated stopping load uses 0.10 m of capsule deformation.");
+ if(r.sequence?.stages.length){const stages=r.sequence.stages.filter(s=>s.stroke>0);if(stages.length>1)why.push("Contact sequence: "+stages.map(s=>s.name).join(" → ")+".");}
+ if(r.hardware?.failed&&r.residualContact)why.push("Impact protection was exhausted with "+fmt(r.residualContact.speed,1)+" m/s of vertical speed remaining.");
+ if(r.y>0){why.push(r.status);next.push("Examine altitude and velocity at the end of the flight.");}
+ if(lateralRisk){why.push("Rotational energy exceeded the restoring gravity barrier in the edge-pivot calculation.");next.push("Compare horizontal motion, support width and center of mass.");}if(r.hops?.hops.length)why.push("Airbags rebounded "+r.hops.hops.length+" time(s); first hop height "+fmt(r.hops.hops[0].height,2)+" m.");
+ 
+ if(r.packageId==="C"&&r.hardware?.failed)next.push("Compare airbag inflation at touchdown with the impact energy.");
+ if(r.reserveMet===false)next.push("Examine the relationship between burn commands, fuel consumption and the reserve goal.");
+ if(load>4&&load<=8)next.push("Compare the crew-load results with the design target. When was the target exceeded?");
+ if(!why.length)why.push(r.status);
+ if(!bad&&!unresolved&&load<=4&&!lateralRisk)next.push("Which measurements support the effectiveness of your landing strategy?");
+ if(!next.length)next.push("Which numerical evidence best supports your assessment of this landing strategy?");
+ }
+ r.historySummary={stats:rows.filter(row=>!String(row[1]).startsWith("Not evaluated")).map(row=>[...row]),whatHappened:[...why]};
+ const el=$("nextSteps");el.replaceChildren();el.hidden=false;
+ for(const [label,items] of [["What happened",why],["Investigate",[...new Set(next)].slice(0,3)]]){const b=document.createElement("strong");b.textContent=label;el.append(b);for(const item of items){const p=document.createElement("p");p.textContent=item;el.append(p)}}
+
+}
+function resetLandingCommands(){burns=[];$("chute").checked=!!PACKAGES[$("pkg").value].chute;$("chuteAt").value="1500";$("bagAt").value="100";$("craneAt").value="10";$("prediction").value="";$("notes").value="";showBurns();}
+function newTrial(){resetLandingCommands();stop();active=null;clock=0;hideDebrief();$("pause").disabled=true;$("pause").textContent="Replay";$("status").textContent="Ready for a new trial";$("replayLabel").textContent="New trial — edit your landing commands";$("error").textContent="";$("notes").value="";showBurns();update();const p={t:0,x:0,y:BASE.altitude,vx:BASE.vx,vy:BASE.vy,fuel:BASE.fuel,crewG:0,thrust:0};draw(p,[p]);telemetry(p);crewState("good","Crew aboard • awaiting launch");showTrials();$("saveNotes").disabled=true;}
+$("newTrial").onclick=newTrial;
+function showBurnExecution(r){const box=$("burnExecution");box.replaceChildren();box.hidden=!r.burnExecution?.length;for(const b of r.burnExecution??[]){const line=document.createElement("div");line.className="metric";const label=document.createElement("span"),value=document.createElement("b");label.textContent="Burn "+b.number+" • "+b.angle+"°";const state=b.poweredSeconds<1e-6?"Not fired":b.poweredSeconds>=b.duration-1e-6?"Completed":"Partial";const reason=state==="Completed"?"":b.throttle===0?" — zero throttle":b.start>=r.t?" — mission ended before start":r.fuel<=1e-6?" — fuel exhausted":state==="Partial"?" — mission or powered phase ended":" — powered phase unavailable";value.textContent=state+" · "+fmt(b.poweredSeconds,2)+" s · "+fmt(b.fuelUsed,2)+" kg"+reason;line.append(label,value);box.append(line);}}
+function showResult(r){studentSummary(r);showBurnExecution(r);$("technicalResults").hidden=false;$("technicalResults").open=false;const crushed=pressureFailure(r.environment);$("pressureFailureIcon").hidden=!crushed;metrics($("results"),[["Destination feasibility",r.feasibility?.reason??"Not evaluated"],["Mission planning recommendation",r.feasibility?.next??""],["Environmental compatibility",r.environment?.status??"Not evaluated"],["Equipment qualification assessment",(r.equipment?.components||[]).map(c=>c.name+": "+c.status).join("; ")],["Thermal assessment",r.thermal?.status??"Not evaluated"],["Estimated hull temperature at end",fmt(r.thermal?.finalHullK,1)+" K"],["Maximum modeled hull temperature",fmt(r.thermal?.peakHullK,1)+" K"],["Minimum modeled hull temperature",fmt(r.thermal?.minHullK,1)+" K"],["Maximum shield temperature",fmt(r.thermal?.peakShieldK,1)+" K"],["Ambient convective energy transfer",fmt(r.thermal?.convEnergy,0)+" J"],["Aerodynamic recovery heating",fmt(r.thermal?.ramEnergy,0)+" J"],["Maximum external pressure",fmt(r.environment?.maxExternal==null?null:r.environment.maxExternal/1000,3)+" kPa"],["Maximum inward pressure differential",fmt(r.environment?.maxInward==null?null:r.environment.maxInward/1000,3)+" kPa"],["Maximum outward pressure differential",fmt(r.environment?.maxOutward==null?null:r.environment.maxOutward/1000,3)+" kPa"],["External temperature reference",fmt(r.environment?.tempK,1)+" K"],["Environmental flags",(r.environment?.issues||[]).join("; ")||"None identified by screen"],["Impact equipment condition",r.hardware?.state??"Not evaluated"],...(r.protection?[["Required ideal stroke for 4 g target",fmt(r.protection.targetStroke,4)+" m"],["Required ideal stroke for 8 g limit",fmt(r.protection.limitStroke,4)+" m"],["Protection assessment",r.protection.basis]]:[]),...(r.progressive?[["Linear-rise sensitivity: peak support load",fmt(r.progressive.peakG,2)+" g"],["Linear-rise sensitivity: energy capacity",fmt(r.progressive.capacity,0)+" J"],["Linear-rise sensitivity: residual energy",fmt(r.progressive.residualEnergy,0)+" J"]]:[]),...(r.packageId==="E"?[["Sky crane outcome",r.crane?.status??"Capture not achieved"],["Capture altitude",fmt(r.crane?.altitude,2)+" m"],["Peak tether tension",fmt(r.crane?.peakTension,0)+" N"],["Peak lowering thrust",fmt(r.crane?.peakThrust,0)+" N"],["Lowering and departure fuel",fmt(r.crane?.usedFuel,2)+" kg"],["Stage horizontal clearance",fmt(r.crane?.stageX,2)+" m"],["Stage final altitude",fmt(r.crane?.stageY,2)+" m"],["Payload released",r.crane?.released?"Yes":"No"]]:[]),...(r.packageId==="C"?[["Airbag compression",fmt(r.hardware?.compression,3)+" m"],["Airbag peak gauge pressure",fmt(r.hardware?.peakGaugePa==null?null:r.hardware.peakGaugePa/1000,2)+" kPa"],["Airbag peak support force",fmt(r.hardware?.peakForce,0)+" N"],["Airbag peak vertical crew load",fmt(r.airbagPeakG,2)+" g"],["Gas compression work",fmt(r.hardware?.gasWork,0)+" J"],["Estimated first rebound speed",fmt(r.hardware?.reboundSpeed,2)+" m/s"],["Ideal rebound height",fmt(r.hardware?.reboundHeight,3)+" m"],["Incident energy dissipated (assumed restitution)",fmt(r.hardware?.dissipatedEnergy,0)+" J"]]:[]),["Usable compression",fmt(r.hardware?.stroke)+" m"],["Provisional support force capacity",fmt(r.hardware?.forceLimit,0)+" N"],["Vertical energy absorption capacity",fmt(r.hardware?.netEnergyCapacity,0)+" J"],["Residual vertical energy after capacity",fmt(r.hardware?.residualEnergy,0)+" J"],["Residual vertical speed after capacity",fmt(r.hardware?.residualSpeed)+" m/s"],["Airbag inflation at contact",r.hardware?.bagInflation==null?"Not applicable":fmt(r.hardware.bagInflation*100,0)+"%"],["Touchdown visual",impactAppearance(r)+" (illustrative)"],["Vertical touchdown",fmt(r.verticalSpeed)+" m/s"],["Horizontal touchdown",fmt(r.horizontalSpeed)+" m/s"],["Fuel remaining",fmt(r.fuel,1)+" kg"],["80 kg reserve",r.reserveMet==null?"Not evaluated":r.reserveMet?"Met":"Not met"],["Modeled surface pressure",r.g==null?"Not evaluated":fmt(localAtmosphere(r.atmosphere,r.g,0,0,0).pressurePa/1000,3)+" kPa"],["Impact kinetic energy",fmt(r.impactKE,0)+" J"],["Horizontal kinetic energy",fmt(r.contact?.horizontalEnergy,0)+" J"],["Horizontal stopping impulse magnitude",fmt(r.contact?.horizontalImpulse,0)+" N·s"],["Assumed sliding friction coefficient",fmt(r.contact?.mu,2)],["Required average lateral force",fmt(r.contact?.peakAverageLateralForce,0)+" N"],["Lateral force limit",fmt(r.contact?.spec?.maxLateralN,0)+" N"],["Ideal slide distance (intact hardware)",fmt(r.contact?.slideDistance,2)+" m"],["Slide distance allowance",fmt(r.contact?.spec?.maxSlideM,1)+" m"],["Combined average contact crew load",fmt(r.contact?.combinedG,2)+" g"],["Combined support force per crew",fmt(r.contact?.combinedForcePerCrew,0)+" N"],["Horizontal contact assessment",r.contact?.status??"Not evaluated"],["Average net vertical deceleration",fmt(r.netDecel)+" m/s²"],["Full-stroke required average vertical crew load",fmt(r.averageCrewG)+" g"],["Support force per 100 kg crew",fmt(r.supportForcePerCrew,0)+" N"],["Maximum modeled flight load",fmt(r.peakFlightG)+" g"],["Peak sampled opening load",fmt(r.peakOpeningG)+" g"],["Opening force per crew",fmt(r.peakOpeningG==null?null:r.peakOpeningG*981,0)+" N"],["Pre-failure crew load estimate",fmt(r.peakFailureG)+" g"],["Sudden unloading magnitude",fmt(r.peakUnloadingG)+" g"],["Flight time above 4 g",fmt(r.timeAbove4g,2)+" s"],["Flight time above 8 g",fmt(r.timeAbove8g,2)+" s"],["First flight limit exceedance",r.firstOverLimit?fmt(r.firstOverLimit.t,2)+" s / "+r.firstOverLimit.phase:"None recorded"],["Vertical stopping time",fmt(r.verticalStoppingTime,3)+" s"],["Vertical net impulse",fmt(r.verticalImpulse,0)+" N·s"],["Average ground net force",fmt(r.averageGroundNetForce,0)+" N"],["Full-stroke required average ground support force",fmt(r.averageGroundSupportForce,0)+" N"],["Parachute deployment",r.deployment?fmt(r.deployment.altitude,0)+" m / "+fmt(r.deployment.t,1)+" s":r.chuteRequested?"Requested; not deployed":"Not deployed"],["Deployment dynamic pressure",r.deployment?fmt(r.deployment.dynamicPressure,0)+" Pa":"Not evaluated"],["Canopy condition",r.chuteState??"Not evaluated"],["Effective canopy area retained",r.deployment?fmt(r.integrity*100,0)+"%":"Not deployed"],["Maximum modeled canopy load",r.deployment?fmt(r.peakChuteForce,0)+" N":"Not evaluated"],["Equipment events",(r.events||[]).map(e=>fmt(e.t,1)+" s: "+e.type+(e.crewGBefore==null?"":" ("+fmt(e.crewGBefore)+" → "+fmt(e.crewGAfter)+" g)")).join("; ")||"None"]]);}
+const expandedTrials=new Set();
+function showTrials(){
+ $("trials").replaceChildren();
+ for(const t of trials.slice().reverse()){
+ const r=t.result,record=r.historySummary,card=document.createElement("details"),heading=document.createElement("summary"),body=document.createElement("div");
+ card.className="history-card";card.open=expandedTrials.has(t.id);card.ontoggle=()=>{if(card.open)expandedTrials.add(t.id);else expandedTrials.delete(t.id)};
+ heading.textContent="#"+t.id+" • "+t.world+" / "+r.packageId+" — "+(r.missionOutcome?.label??r.status);
+ heading.dataset.tone=r.missionOutcome?.crewStatus==="Crew lost"?"bad":r.missionOutcome?.crewStatus==="Crew protection target met"?"good":"caution";
+ card.append(heading);body.className="history-body";
+ const crew=document.createElement("strong");crew.textContent=r.missionOutcome?.crewStatus??"Mission ended";body.append(crew);
+ const stats=document.createElement("div");metrics(stats,[["Landing package",PACKAGES[r.packageId].name],["Local gravity",fmt(r.g,3)+" m/s²"],["Mission duration",fmt(r.t,1)+" s"],["Initial mass",fmt(r.initialMass,0)+" kg"],...(record?.stats??[]),["Peak flight load",fmt(r.crewExposure?.flightPeak,2)+" g"],["Peak contact load",fmt(r.crewExposure?.contactPeak,2)+" g"]].filter(row=>!String(row[1]).startsWith("Not evaluated")));body.append(stats);
+ const why=document.createElement("p");why.textContent=(record?.whatHappened??[r.status]).join(" ");body.append(why);if(worlds.find(w=>w.name===t.world)?.surface==="hypothetical"){const assumption=document.createElement("p");assumption.textContent="Assumed solid landing site. "+(t.environmentMode==="baseline"?"Fixed estimated atmosphere; pressure, temperature and composition are midpoint assumptions, not measurements.":"");body.append(assumption);}
+ const commands=document.createElement("details"),cmdHeading=document.createElement("summary");cmdHeading.textContent="Recorded landing commands";commands.append(cmdHeading);
+ const cmdRows=[];for(const [i,b] of (t.burnPlan??[]).entries())cmdRows.push(["Burn "+(i+1),fmt(b.start,2)+" s start • "+fmt(b.duration,2)+" s • "+fmt(b.throttle*100,0)+"% • "+fmt(b.angle,1)+"°"]);
+ if(PACKAGES[r.packageId].powered&&!cmdRows.length)cmdRows.push(["Burn plan","No burns"]);
+ if(PACKAGES[r.packageId].chute)cmdRows.push(["Parachute",t.landingCommands?.chuteEnabled?fmt(t.landingCommands.chuteAltitude,0)+" m deployment":"Not commanded / no atmosphere"]);
+ if(r.packageId==="C")cmdRows.push(["Airbag deployment",fmt(t.landingCommands?.airbagAltitude,0)+" m"]);
+ if(r.packageId==="E")cmdRows.push(["Crane capture",fmt(t.landingCommands?.craneAltitude,0)+" m"]);
+ const cmdStats=document.createElement("div");metrics(cmdStats,cmdRows);commands.append(cmdStats);body.append(commands);card.append(body);$("trials").append(card);
+ }
+ ["export","csv"].forEach(id=>$(id).disabled=!trials.length);$("saveNotes").disabled=!active||playing;
+}
+$("run").onclick=()=>{try{stop();$("error").textContent="";const w=worlds[+$("world").value],packageId=$("pkg").value,p=PACKAGES[packageId];let atmosphere=null,source="Vacuum control (no drag; not a claim of measured absence of atmosphere)";if(!["none","unconfirmed"].includes(w.surface)&&$("atm").value!=="vacuum"){if(w.atmosphere.startsWith("vacuum"))throw Error("Use vacuum approximation for this destination.");source=$("airSource").value.trim();if(!source)throw Error("Provide a source or label your atmospheric assumptions.");atmosphere={...preset(),cdArea:12,windX:0};if(p.chute&&$("chute").checked){const altitude=num("chuteAt");if($("chuteAt").value.trim()===""||!Number.isFinite(altitude)||altitude<0||altitude>2000)throw Error("Enter a parachute deployment altitude from 0 to 2000 m.");Object.assign(atmosphere,{chuteAt:altitude,chuteCd:num("chuteCd")})}}if(packageId==="C"&&$("bagAt").value.trim()==="")throw Error("Enter an airbag deployment altitude.");if(packageId==="E"&&$("craneAt").value.trim()==="")throw Error("Enter a sky crane capture altitude.");const result=simulate({packageId,g:w.g,surface:w.surface,atmosphere,burns:p.powered?validatedBurnPlan(burns):[],airbagAt:num("bagAt"),craneAt:num("craneAt")});result.feasibility=missionFeasibility(w);if(w.surface==="hypothetical")result.feasibility.next="Use the fixed classroom baseline and identify the assumed surface and atmosphere in your proposal.";result.boundary=landingBoundary(w.name,w.g,$("atm").value,atmosphere);result.thermal=assessThermal({result,profile:result.boundary?.profile??null,radiativeK:result.boundary?.radiativeK??null});result.environment=assessEnvironment({world:w.name,mode:$("atm").value,evidence:ENVIRONMENT_EVIDENCE[w.name],reference:result.boundary?.profile??null,result});result.equipment=assessEquipment({result});active={id:trials.length+1,world:w.name,team:$("team").value,prediction:$("prediction").value,atmosphereSource:source,environmentEvidence:ENVIRONMENT_EVIDENCE[w.name],sourceReview:SOURCE_AUDIT[w.name],environmentMode:$("atm").value,landingCommands:{chuteEnabled:p.chute&&$("chute").checked&&!!atmosphere,chuteAltitude:num("chuteAt"),airbagAltitude:num("bagAt"),craneAltitude:num("craneAt")},burnPlan:p.powered?validatedBurnPlan(burns):[],revision:"",result};trials.push(active);showResult(result);showTrials();option($("graphTrial"),String(active.id),"Trial "+active.id+" — "+active.world+" / "+result.packageId);$("graphTrial").value=String(active.id);refreshGraph();$("notes").value="";$("replayLabel").textContent="Recorded trial "+active.id+" — "+active.world+" / "+result.packageId;if(result.history?.length)replay();else{draw(null);$("live").replaceChildren();$("pause").disabled=true;finishDebrief()}}catch(e){$("error").textContent=e.message}};
+$("saveNotes").onclick=()=>{if(active){active.revision=$("notes").value;$("saveNotes").textContent="Revision saved";setTimeout(()=>$("saveNotes").textContent="Save revision to latest trial",1200)}};
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("export").onclick=()=>download("mission-trials.json",JSON.stringify({schema:"mission-readiness-draft-1",trials},null,2),"application/json");
+const csvCell=v=>typeof v==="number"?(Number.isFinite(v)?String(v):""):'"'+String(v??"").replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+$("csv").onclick=()=>{const rows=[["Trial","World","Package","Gravity m/s²","Initial mass kg","Vertical touchdown m/s","Horizontal touchdown m/s","Fuel kg","Average crew g","Highest assessed crew g","Touchdown crew g","Opening crew g","Pre-failure crew g","Unloading delta g","Flight seconds above 8g","Ground support N","Vertical impulse N s","Status","Crew outcome","Destination feasibility","Environmental assessment","Thermal assessment","Prediction","Revision","Atmosphere source"],...trials.map(t=>{const r=t.result;return [t.id,t.world,r.packageId,r.g,r.initialMass,r.verticalSpeed,r.horizontalSpeed,r.fuel,r.averageCrewG,r.assessedG,r.touchdownEstimateG??r.airbagPeakG,r.peakOpeningG,r.peakFailureG,r.peakUnloadingG,r.timeAbove8g,r.averageGroundSupportForce,r.verticalImpulse,r.missionOutcome?.label??r.status,r.missionOutcome?.crewStatus,r.feasibility?.kind,r.environment?.status,r.thermal?.status,t.prediction,t.revision,t.atmosphereSource]})];download("mission-comparison.csv",rows.map(r=>r.map(csvCell).join(",")).join("\r\n"),"text/csv")};
+const graphNames={altitude:"Altitude",velocity:"Signed velocities",crew:"Crew support load",fuel:"Fuel remaining",thrust:"Thrust, drag and tether tension",energy:"Mechanical energy",pressure:"Static atmospheric pressure",dynamic:"Dynamic pressure"};
+for(const [key,name] of Object.entries(graphNames))option($("graphKind"),key,name);
+function selectedGraphTrial(){return trials.find(t=>String(t.id)===$("graphTrial").value)}
+function refreshGraph(){
+ const t=selectedGraphTrial(),r=t?.result,rows=r?flightData(r):[],events=r?missionEvents(r):[],key=$("graphKind").value;
+ drawGraph($("scienceGraph"),rows,key,events);
+ $("graphLegend").replaceChildren();
+ GRAPH_GROUPS[key].series.forEach(([,name],i)=>{const span=document.createElement("span");span.style.color=["#50e0ca","#ffc26b","#ff8f77"][i];span.textContent=(i?"  •  ":"")+name;$("graphLegend").append(span)});
+ metrics($("graphEvents"),events.map(e=>[fmt(e.t,2)+" s",e.type]));
+ $("flightCSV").disabled=!rows.length;$("eventCSV").disabled=!events.length;
+}
+$("graphTrial").onchange=refreshGraph;$("graphKind").onchange=refreshGraph;
+$("flightCSV").onclick=()=>{const t=selectedGraphTrial();if(t)download("trial-"+t.id+"-flight.csv",numericCSV(flightData(t.result)),"text/csv")};
+$("eventCSV").onclick=()=>{const t=selectedGraphTrial();if(t)download("trial-"+t.id+"-events.csv",numericCSV(missionEvents(t.result).map(e=>({timeS:e.t,event:e.type,details:JSON.stringify(e)}))),"text/csv")};
+refreshGraph();
+$("atm").value=referenceProfile(worlds[+$("world").value].name,worlds[+$("world").value].g)?"preset":"vacuum";update();draw({x:0,y:2000},[]);telemetry({t:0,x:0,y:2000,vx:20,vy:-60,fuel:800,crewG:0,thrust:0});
+
+document.querySelectorAll("button[data-altitude]").forEach(button=>{button.addEventListener("click",()=>{const input=$(button.dataset.altitude);const current=input.valueAsNumber;const base=Number.isFinite(current)?current:Number(input.min);input.value=String(Math.min(Number(input.max),Math.max(Number(input.min),base+Number(button.dataset.delta))));input.dispatchEvent(new Event("input",{bubbles:true}));});});
+</script></body></html>
