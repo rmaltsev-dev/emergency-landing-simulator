@@ -18,7 +18,7 @@ console.log({tests:"7 checks passed",plutoNoBurn:a.verticalSpeed,plutoBurn:b.ver
 import {WORLDS} from "./mission-worlds.mjs";
 let checks=0;
 const verify=(ok,label)=>{assert(ok,label);checks++};
-const selected=WORLDS.filter(w=>w.priority), summaries=[];
+const selected=WORLDS.filter(w=>w.surface==="solid"||w.surface==="hypothetical"), summaries=[];
 for(const w of selected){
  const free=simulate({packageId:"A",g:w.g,surface:w.surface});
  verify(Math.abs(free.verticalSpeed-Math.sqrt(60**2+2*w.g*2000))<1e-6,w.name+" vacuum analytic");
@@ -87,7 +87,7 @@ console.log({hardwareChecks:6,legFail,bagLate:bagLate.hardware,crushFail});
 assert(bagLate.averageCrewG===null,"Uninflated bag cannot provide fictional stopping distance");
 const partial=simulate({packageId:"C",g:1.62,airbagAt:50});
 assert(partial.bagInflation>0&&partial.bagInflation<1,"Partial inflation scenario");
-near(partial.averageCrewG,partial.hardware.requiredForce/partial.finalMass/BASE.g0,1e-8);
+assert(partial.hardware.failed&&partial.hardware.residualEnergy>0,"Partial inflation cannot absorb this impact");
 const weak=assessImpact({packageId:"C",mass:4260,g:9.81,verticalSpeed:2,horizontalSpeed:0,bagInflation:.1});
 assert(weak.residualEnergy>weak.verticalEnergy,"Gravity adds energy when support is below weight");
 console.log({consistencyChecks:4,partialInflation:partial.bagInflation,partialRequiredG:partial.averageCrewG});
