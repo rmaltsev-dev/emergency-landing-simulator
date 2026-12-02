@@ -51,7 +51,8 @@ export function drawLander(ctx,x,y,packageId,point){
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
   if(r.hardware?.failed||(r.touchdownEstimateG??r.averageCrewG??0)>8)return "crushed";
-  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&h<10)return "airbag";
+  if(r.stability?.tipped)return "tipped";
+  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&!r.contact?.failed)return "airbag";
   if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
   if(r.contact?.slideDistance>0.1&&!r.hardware?.failed)return "slide";
@@ -77,10 +78,10 @@ export function drawLander(ctx,x,y,packageId,point){
    if(state==="wreck"){ctx.fillStyle="#b7c1c4";ctx.fillRect(-37,-5,12,4);ctx.fillRect(28,-4,9,3);ctx.fillStyle="#34546b";ctx.fillRect(5,-6,7,3)}
    else if(r.packageId==="A"){ctx.strokeStyle="#b9c2c7";ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-28,0);ctx.moveTo(12,-5);ctx.lineTo(25,0);ctx.stroke()}
    else if(r.packageId==="C"){ctx.strokeStyle="#c49a61";ctx.beginPath();ctx.ellipse(-21,-2,12,3,0,0,Math.PI*2);ctx.ellipse(21,-2,12,3,0,0,Math.PI*2);ctx.stroke()}
-  }else{ctx.rotate(state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
+  }else{ctx.rotate(state==="tipped"?dir*Math.PI/2*amount:state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
   if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
   ctx.restore();
-  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
+  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",tipped:"LANDER TIP-OVER",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
  }
 
  // Close-up schematic: vertical and horizontal scales are intentionally enlarged.
