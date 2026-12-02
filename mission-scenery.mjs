@@ -50,16 +50,16 @@ export function drawLander(ctx,x,y,packageId,point){
 
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
-  if(r.hardware?.failed||r.assessedG>8)return "crushed";
+  if(r.hardware?.failed||(r.touchdownEstimateG??r.averageCrewG??0)>8)return "crushed";
   if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&h<10)return "airbag";
   if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
   if(r.contact?.slideDistance>0.1&&!r.hardware?.failed)return "slide";
   if(h>=10)return "skid";
   if(v>=15||r.hardware?.failed)return "crushed";
-  if(r.averageCrewG==null)return "unassessed";
-  if(r.averageCrewG>8)return "crushed";
-  if(r.averageCrewG>4||h>=2)return "hard";
+  if(r.touchdownEstimateG==null&&r.averageCrewG==null)return "unassessed";
+  if((r.touchdownEstimateG??r.averageCrewG)>8)return "crushed";
+  if((r.touchdownEstimateG??r.averageCrewG)>4||h>=2)return "hard";
   return "settled";
  }
  export function drawTouchdown(ctx,x,ground,r,progress=1){
