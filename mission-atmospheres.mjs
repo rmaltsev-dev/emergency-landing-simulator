@@ -40,6 +40,7 @@ export function localAtmosphere(atmosphere,g,y,vx,vy){
 // Reference profiles use a common pressure-temperature-composition basis,
 // with density and scale height derived using the selected classroom gravity.
 export const REFERENCE_PROFILES=Object.freeze({
+ Pluto:{pressurePa:1.3,tempK:40,molarMass:.028,kind:"New Horizons based near-surface estimate; seasonally variable",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"},
  Earth:{pressurePa:101325,tempK:288.15,molarMass:.0289644,kind:"standard atmosphere",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"},
  Mars:{pressurePa:636,tempK:214,molarMass:.04349,kind:"published mean reference; site and season vary",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html?level=1"},
  Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,densityReference:5.43,kind:"Huygens pressure and temperature; NASA near-surface engineering density; effective exponential scale height",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
@@ -60,7 +61,7 @@ const STUDY="https://doi.org/10.3847/PSJ/ae6cef";
 const WEBB="https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/";
 const BC="https://www.nature.com/articles/s41550-026-02806-9";
 Object.assign(ENVIRONMENT_EVIDENCE,{
- Pluto:{pressurePa:1.3,tempK:null,gas:"Nitrogen-dominated; approximate reference pressure, seasonally variable. NASA surface temperature range 24–38 K is not a local air temperature profile. No-drag approximation.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html?level=1"},
+ Pluto:{pressurePa:1.3,tempK:null,gas:"Nitrogen-dominated; approximate reference pressure, seasonally variable. NASA surface temperature range 24–38 K is not a local air temperature profile. Near-surface gas temperature assumed 40 K for the terminal descent profile.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html?level=1"},
  Moon:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; no conventional parachute braking.",source:RARE_SOURCE},
  Mercury:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; extreme surface temperature variation.",source:RARE_SOURCE},
  Io:{pressurePa:null,tempK:null,gas:"Tenuous variable sulfur dioxide atmosphere; vacuum drag approximation.",source:"https://science.nasa.gov/jupiter/moons/io/"},
@@ -121,7 +122,7 @@ export const SOURCE_AUDIT=Object.freeze({
  Mars:"NASA fact sheet: 636 Pa at mean radius, average 214 K; actual pressure varies seasonally.",
  Titan:"Huygens measured 146700 Pa and 93.65 K at its landing site; NASA TM-20220016292 reports engineering density 5.43 kg/m³.",
  Venus:"NASA fact sheet: 92 bar, 737 K, about 65 kg/m³. Flight density derived from ideal gas, not exact real-gas behavior.",
- Pluto:"Order-of-magnitude pressure only, seasonal variability; exact 2015 radio reference not independently checked here.",
+ Pluto:"NASA fact sheet 1.3 Pa; New Horizons near-surface temperature approximately 40 K (https://ntrs.nasa.gov/api/citations/20180007811/downloads/20180007811.pdf). Isothermal approximation; seasonal variability.",
  Moon:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
  Mercury:"Catling and Kasting textbook: rarefied exosphere; zero-drag approximation.",
  Io:"Tenuous variable atmosphere; exact pressure not established here.",
