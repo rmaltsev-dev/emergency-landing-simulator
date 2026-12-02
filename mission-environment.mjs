@@ -20,11 +20,11 @@ export function assessEnvironment({world,mode,evidence={},reference=null,result,
  if(maxInward>limits.maxInwardPa)issues.push("Inward cabin pressure differential exceeds provisional limit.");
  const tempK=profile?.tempK??evidence.tempK??null;
  if(tempK===null)unknowns.push("Local external temperature not established; equilibrium/brightness temperature is not substituted.");
- else if(tempK<limits.screenMinK||tempK>limits.screenMaxK)issues.push("External temperature outside provisional screening range; thermal survival not modeled.");
+ else if(tempK<limits.screenMinK||tempK>limits.screenMaxK)unknowns.push("Ambient temperature outside screening range; use modeled component temperatures for thermal outcome.");
  if(mode==="vacuum"&&reference)unknowns.push("No-drag control is not a realistic trajectory for this atmosphere.");
  if(mode==="custom")unknowns.push("Custom atmosphere provenance and temperature require review.");
  if(result.surface==="hypothetical")unknowns.push("Landing surface and atmospheric scenario are conditional.");
- if(["B","F"].includes(result.packageId)&&(!model||model.rho0===0))issues.push("Parachute braking unavailable in this modeled atmosphere.");
+ if(["B","F"].includes(result.packageId)&&(!model||model.rho0===0))unknowns.push("Parachute braking unavailable in this modeled atmosphere.");
  unknowns.push("Hull geometry, buckling, heat transfer, radiation, chemical compatibility and material qualification not evaluated.");
  return {status:issues.length?"outside provisional environmental envelope":maxExternal===null||tempK===null?"environment unresolved":"conditional screening only",issues,unknowns,limits,maxExternal,minExternal,maxOutward,maxInward,tempK,pressureBasis:profile?(mode==="vacuum"?"reference atmosphere, not no-drag control":"modeled atmosphere"):negligible?"negligible atmosphere approximation":"unknown"};
 }
