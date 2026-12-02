@@ -1,6 +1,8 @@
 // Flat-surface Coulomb sliding sensitivity model. Fictional lateral equipment ratings.
 // Vertical compression is constant average deceleration; no tip-over, rebound or terrain collision.
 export const CONTACT=Object.freeze({
+ B:{mu:.30,maxLateralN:60000,maxSlideM:5},
+ E:{mu:.30,maxLateralN:60000,maxSlideM:5},
  A:{mu:.45,maxLateralN:90000,maxSlideM:5},
  C:{mu:.30,maxLateralN:60000,maxSlideM:20},
  D:{mu:.40,maxLateralN:100000,maxSlideM:10},
