@@ -38,7 +38,17 @@ export function drawLander(ctx,x,y,packageId,point){
  if(packageId==="C"){ctx.strokeStyle="#ffc26b";if((point?.bagInflation??0)>0){const b=point.bagInflation;ctx.beginPath();ctx.ellipse(-13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.ellipse(13,9,4+9*b,2+9*b,0,0,Math.PI*2);ctx.stroke()}else ctx.strokeRect(-18,8,36,5)}
  if(packageId==="D"||packageId==="F"){ctx.fillStyle="#b58b50";ctx.fillRect(-13,8,26,5)}
  ctx.fillStyle="#d7dce0";ctx.beginPath();ctx.moveTo(-13,8);ctx.lineTo(-10,-10);ctx.lineTo(-5,-15);ctx.lineTo(5,-15);ctx.lineTo(10,-10);ctx.lineTo(13,8);ctx.closePath();ctx.fill();ctx.fillStyle="#284b62";ctx.fillRect(-6,-8,12,6);
- if(point?.chuteState==="torn"){ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-20,-32);ctx.moveTo(8,-12);ctx.lineTo(22,-24);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.moveTo(-20,-32);ctx.lineTo(-31,-42);ctx.lineTo(-15,-38);ctx.fill();}else if(point?.chute){ctx.save();ctx.translate(0,-12);ctx.scale(Math.max(.08,point.inflation??1),Math.max(.08,point.inflation??1));ctx.translate(0,12);ctx.strokeStyle="#e4dfd4";ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-28,-45);ctx.moveTo(8,-12);ctx.lineTo(28,-45);ctx.stroke();ctx.fillStyle="#f1c17a";ctx.beginPath();ctx.arc(0,-45,28,Math.PI,point.integrity<1?1.55*Math.PI:2*Math.PI);ctx.closePath();ctx.fill();ctx.restore()}
+ if(point?.chuteState==="torn"||point?.chute){
+ const torn=point.chuteState==="torn",damaged=point.chuteState==="damaged"||point.integrity<1,scale=Math.max(.12,point.inflation??1);
+ ctx.save();ctx.translate(0,-12);ctx.scale(scale,scale);ctx.translate(0,12);
+ const top=-70,edge=-43,span=42;
+ ctx.lineWidth=1.15;ctx.strokeStyle="#e7edf1";ctx.beginPath();
+ for(let i=0;i<=6;i++){const xx=-span+i*span/3;if((torn&&i>1)||(damaged&&!torn&&i>4))continue;ctx.moveTo(i<3?-8:8,-12);ctx.lineTo(xx,edge+Math.abs(xx)*.06);}ctx.stroke();
+ if(torn){ctx.fillStyle="#e4a64e";ctx.beginPath();ctx.moveTo(-42,-43);ctx.quadraticCurveTo(-35,-69,-18,-64);ctx.lineTo(-23,-55);ctx.lineTo(-12,-48);ctx.lineTo(-27,-47);ctx.lineTo(-30,-39);ctx.closePath();ctx.fill();ctx.strokeStyle="#ff8f77";ctx.stroke();}
+ else{for(let i=0;i<6;i++){if(damaged&&i>=4)break;const x0=-span+i*14,x1=x0+14;const y0=top+27*(x0/span)**2,y1=top+27*(x1/span)**2;ctx.beginPath();ctx.moveTo(x0,edge+Math.abs(x0)*.06);ctx.lineTo(x0,y0);ctx.quadraticCurveTo((x0+x1)/2,top+27*((x0+x1)/2/span)**2-2,x1,y1);ctx.lineTo(x1,edge+Math.abs(x1)*.06);ctx.quadraticCurveTo((x0+x1)/2,edge-4,x0,edge+Math.abs(x0)*.06);ctx.fillStyle=i%2?"#f5e2bc":"#e99c40";ctx.fill();ctx.strokeStyle="#916139";ctx.stroke();}
+ if(damaged){ctx.strokeStyle="#ff8f77";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,top+3);ctx.lineTo(21,-60);ctx.lineTo(12,-54);ctx.lineTo(20,-47);ctx.lineTo(14,-42);ctx.stroke();}}
+ ctx.restore();
+ }
  if(point?.thrust>0){ctx.rotate((90-point.angle)*Math.PI/180);ctx.fillStyle="#ffbc66";ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(0,15+20*point.thrust/50000);ctx.lineTo(5,10);ctx.fill()}
  ctx.restore();
 }
