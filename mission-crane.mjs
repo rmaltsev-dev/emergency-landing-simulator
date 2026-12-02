@@ -20,7 +20,7 @@ export function lowerCrane({g,fuel,altitude,vx,vy,base,windX=0}){
    if(tension<0||tension>s.maxTension)return fall("Sky crane tether control lost",true);
    if(thrust>base.thrust)return fall("Sky crane hover thrust insufficient");
    const use=thrust*h/(base.isp*base.g0);
-   if(use>fuel){const remaining=fuel;fuel=0;events.push({t,type:"lowering fuel exhausted",remainingBeforeStep:remaining});return fall("Sky crane fuel exhausted during lowering");}
+   if(use>fuel){const d=fuel*base.isp*base.g0/thrust;z+=v*d+.5*a*d*d;v+=a*d;t+=d;fuel=0;history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,thrust,tension,phase:"lowering"});return fall("Sky crane fuel exhausted during lowering");}
    fuel-=use;z+=v*h+.5*a*h*h;v+=a*h;t+=h;elapsed+=h;
    history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,thrust,tension,phase:"lowering"});
   }
