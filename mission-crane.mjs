@@ -21,7 +21,7 @@ export function lowerCrane({g,fuel,altitude,vx,vy,base,windX=0}){
    const use=thrust*h/(base.isp*base.g0);
    if(use>fuel)return finish("sky crane fuel exhausted during lowering");
    fuel-=use;z+=v*h+.5*a*h*h;v+=a*h;t+=h;elapsed+=h;
-   history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,phase:"lowering"});
+   history.push({t,y:Math.max(0,z),vy:v,stageY:altitude,stageX:0,fuel,crewG:tension/s.payload/base.g0,thrust,tension,phase:"lowering"});
   }
  }
  z=0;events.push({t,type:"sky crane payload contact and tether release"});
@@ -33,7 +33,7 @@ export function lowerCrane({g,fuel,altitude,vx,vy,base,windX=0}){
   if(use>fuel)return finish("sky crane departure fuel insufficient",{released:true,releaseFuel,releaseTime,stageX:sx,stageY:sy});
   const mass=s.stageDry+fuel-use/2,ax=base.thrust*Math.cos(angle)/mass,ay=base.thrust*Math.sin(angle)/mass-g;
   sx+=ux*h+.5*ax*h*h;sy+=uy*h+.5*ay*h*h;ux+=ax*h;uy+=ay*h;fuel-=use;t+=h;elapsed+=h;
-  history.push({t,y:0,vy:0,stageY:sy,stageX:sx,fuel,crewG:g/base.g0,phase:"departure"});
+  history.push({t,y:0,vy:0,stageY:sy,stageX:sx,fuel,crewG:g/base.g0,thrust:base.thrust,tension:0,stageVx:ux,stageVy:uy,phase:"departure"});
   if(sy<=0)return finish("sky crane departure stage ground collision",{released:true,releaseFuel,releaseTime,stageX:sx,stageY:sy});
  }
  const cleared=sx>=s.clearanceM&&sy>=altitude;
