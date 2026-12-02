@@ -46,7 +46,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  sample();
  const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
  while(t<maxTime-1e-9&&y>0&&y<20000){
-  if(packageId==="E"&&y<=craneAt&&y>=1&&Math.abs(vx)<=CRANE.approachTolerance&&Math.abs(vy)<=CRANE.approachTolerance){
+  if(packageId==="E"&&y<=craneAt&&y>=1&&Math.abs(vx)<=CRANE.approachTolerance&&Math.abs(vy)<=CRANE.approachTolerance&&Math.abs(atmosphere?.windX??0)<1e-9){
    sample();crane=lowerCrane({g,fuel,altitude:y,vx,vy,base:BASE,windX:atmosphere?.windX??0});
    const start=t,origin=x;
    for(const point of crane.history.slice(1))history.push({...point,t:start+point.t,x:origin,vx:0,stageX:origin+point.stageX});
@@ -115,6 +115,10 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  }
  if(history[history.length-1].t!==t)sample();
  const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,burnExecution,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
+ if(crane&&!crane.released&&Number.isFinite(crane.impactVy)){
+  const mass=crane.impactMass,verticalSpeed=Math.abs(crane.impactVy),horizontalSpeed=Math.abs(crane.impactVx),sequence=sequentialImpact({packageId:"E",mass,g,verticalSpeed,horizontalSpeed,contactSpec:CONTACT.E});
+  return {...common,finalMass:mass,status:crane.status,verticalSpeed,horizontalSpeed,impactKE:.5*mass*(verticalSpeed**2+horizontalSpeed**2),sequence,touchdownEstimateG:sequence.peakG,assessedG:Math.max(peakFlightG,sequence.peakG),verticalStoppingTime:sequence.stages.filter(s=>s.stroke>0).reduce((a,s)=>a+s.duration,0),capsuleEstimate:{stroke:.10,averageG:sequence.peakG},limitations:["Failed lowering continues as ballistic descent with no separated-body drag; assumed capsule deformation, no stage/payload collision dynamics."]};
+ }
  if(crane)return {...common,status:peakFlightG>BASE.limitG?"exceeds modeled load limit":crane.status,assessedG:peakFlightG,verticalSpeed:crane.released?0:null,horizontalSpeed:crane.released?0:null,impactKE:crane.released?0:null,limitations:["Idealized capture, controlled vertical lowering and initial stage clearance only; no tether swing, aerodynamic forces on separated bodies, capture shock or actual release contact mechanics. Stage retains all remaining fuel."]};
  if(y>0)return {...common,assessedG:Math.max(peakFlightG,peakFailureG??0),status:y>=20000?"descent corridor exited":"mission time limit reached"};
  events.push({t,type:"touchdown"});
