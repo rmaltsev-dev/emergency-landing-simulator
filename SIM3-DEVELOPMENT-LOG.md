@@ -32,3 +32,12 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Source checkpoint: `d2e3aaeec13c8b06a8135e1ceddf49d98888e472`.
 - Preview 27 HTML unchanged; Preview 28 is a separate file.
 - Pending browser test: select existing altitude, type 100, verify increment/decrement, run mission, confirm recorded deployment command. Check range and empty values.
+
+## 2026-12-02 — Preview 29
+
+- Teacher confirmed altitude entry improvement; reported confusing optional parachute checkbox and deceptively gentle-looking final approach.
+- Removed parachute checkbox and references; deployment automatic at selected altitude for chute-equipped packages with usable atmosphere.
+- Canopy drawing explicitly recognizes inflating/open/damaged/torn states.
+- Added fixed-scale 150 m approach inset with live vertical speed and capped proportional velocity arrow; retains existing touchdown severity graphics and physics.
+- Source checkpoint: `48f3bfbbed93542cc8c85a7f3acecf652accacc1`.
+- Pending live browser verification: package F Earth, early/late deployment, vacuum destination, torn canopy, final approach at different replay speeds, hard versus safe touchdown. Preview 27 and 28 unchanged.
