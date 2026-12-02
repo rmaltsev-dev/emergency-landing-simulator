@@ -48,19 +48,16 @@ export function drawLander(ctx,x,y,packageId,point){
   if(!r||r.y!==0||!Number.isFinite(r.verticalSpeed))return "airborne";
   if(r.packageId==="E"&&r.crane?.released)return "released";
 
-  const v=r.verticalSpeed,h=r.horizontalSpeed??0;
-  if(Math.hypot(v,h)>=40)return "wreck";
-  if(r.hardware?.failed||(r.touchdownEstimateG??r.averageCrewG??0)>8)return "crushed";
+  const load=r.touchdownEstimateG??r.averageCrewG;
+  const capsule=r.sequence?.stages.find(s=>s.name==="Capsule deformation");
+  if((capsule?.crewG??0)>8||(r.hardware?.failed&&(r.residualContact?.requiredG??0)>8))return "wreck";
+  if(r.hardware?.failed||r.contact?.lateralExceeded)return "crushed";
   if(r.stability?.tipped)return "tipped";
-  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&!r.contact?.failed)return "airbag";
-  if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
-  if(r.contact?.slideDistance>0.1&&!r.hardware?.failed)return "slide";
-  if(h>=10)return "skid";
-  if(v>=15||r.hardware?.failed)return "crushed";
-  if(r.touchdownEstimateG==null&&r.averageCrewG==null)return "unassessed";
-  if((r.touchdownEstimateG??r.averageCrewG)>8)return "crushed";
-  if((r.touchdownEstimateG??r.averageCrewG)>4||h>=2)return "hard";
+  if(r.packageId==="C"&&Number.isFinite(r.hardware?.reboundHeight))return "airbag";
+  if(r.contact?.slideDistance>0.1)return "slide";
+  if(load==null)return "unassessed";
+  if(load>4)return "hard";
   return "settled";
  }
  export function drawTouchdown(ctx,x,ground,r,progress=1){
@@ -78,10 +75,10 @@ export function drawLander(ctx,x,y,packageId,point){
    if(state==="wreck"){ctx.fillStyle="#b7c1c4";ctx.fillRect(-37,-5,12,4);ctx.fillRect(28,-4,9,3);ctx.fillStyle="#34546b";ctx.fillRect(5,-6,7,3)}
    else if(r.packageId==="A"){ctx.strokeStyle="#b9c2c7";ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-28,0);ctx.moveTo(12,-5);ctx.lineTo(25,0);ctx.stroke()}
    else if(r.packageId==="C"){ctx.strokeStyle="#c49a61";ctx.beginPath();ctx.ellipse(-21,-2,12,3,0,0,Math.PI*2);ctx.ellipse(21,-2,12,3,0,0,Math.PI*2);ctx.stroke()}
-  }else{ctx.rotate(state==="tipped"?dir*Math.PI/2*amount:state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
+  }else{ctx.rotate(state==="tipped"?dir*Math.PI/2*amount:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
   if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
   ctx.restore();
-  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",tipped:"LANDER TIP-OVER",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
+  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",tipped:"LANDER TIP-OVER",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — CREW LOAD ABOVE TARGET",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
  }
 
  // Close-up schematic: vertical and horizontal scales are intentionally enlarged.
@@ -101,7 +98,7 @@ export function drawLander(ctx,x,y,packageId,point){
  export function drawAirbagContact(ctx,x,ground,r,progress){
   const h=r.hardware,compression=h.compression??0,stroke=h.stroke||1;
   const phase=Math.min(1,Math.max(0,progress)),squeeze=phase<.35?Math.sin(phase/.35*Math.PI/2):Math.max(0,1-(phase-.35)/.2);
-  const lift=phase>.55?Math.max(0,4*((phase-.55)/.45)*(1-(phase-.55)/.45))*(h.reboundHeight??0)*20:0;
+  const hops=r.hops?.hops??[],elapsed=r.hops?.elapsed??0,bt=Math.max(0,(phase-.55)/.45)*elapsed,hop=phase>.55&&phase<1?hops.find(q=>bt>=q.start&&bt<q.start+q.duration):null;const d=hop?bt-hop.start:0,lift=hop?Math.max(0,hop.upSpeed*d-.5*r.g*d*d)*20:0;
   ctx.save();ctx.translate(x,ground-lift);ctx.fillStyle="#d2a35f";ctx.strokeStyle="#ffd092";ctx.lineWidth=2;
   const ry=10-6*squeeze*Math.min(1,compression/stroke);
   for(const a of [-13,13]){ctx.beginPath();ctx.ellipse(a,-ry,13+3*squeeze,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke()}
