@@ -41,6 +41,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  const dry=BASE.dry+p.mass;
  let t=0,x=0,y=BASE.altitude,vx=BASE.vx,vy=BASE.vy,fuel=BASE.fuel,peakFlightG=0,chute=false,displayThrust=0,displayAngle=90,chuteRequested=false,deployment=null,chuteState="stowed",inflation=0,integrity=1,peakChuteForce=0,events=[],crewG=0,peakOpeningG=null,peakFailureG=null,peakUnloadingG=null,timeAbove4g=0,timeAbove8g=0,firstOverLimit=null,bagStart=null,bagInflation=0;
  let crane=null,displayDrag=null,lastBurn=null;
+ const burnExecution=commands.map((b,i)=>({number:i+1,...b,actualStart:null,actualEnd:null,poweredSeconds:0,fuelUsed:0}));
  const history=[], sample=()=>history.push({t,x,y,vx,vy,fuel,crewG,bagInflation,chute,chuteState,inflation,integrity,thrust:displayThrust,dragN:displayDrag,angle:displayAngle,phase:"approach"});
  sample();
  const boundaries=commands.flatMap(b=>[b.start,b.start+b.duration]).sort((a,b)=>a-b);
@@ -57,7 +58,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
   for(const edge of boundaries)if(edge>t+1e-9){h=Math.min(h,edge-t);break}
   const b=commands.find(b=>t+1e-9>=b.start&&t+1e-9<b.start+b.duration);
   let thrust=b&&fuel>1e-9?BASE.thrust*b.throttle:0;
-  if(b!==lastBurn){if(lastBurn)events.push({t,type:"burn command ended"});if(b)events.push({t,type:"burn command started",throttle:b.throttle,angle:b.angle});lastBurn=b;}
+  if(b!==lastBurn){if(lastBurn)events.push({t,type:"burn command ended",burnNumber:commands.indexOf(lastBurn)+1});if(b)events.push({t,type:"burn command started",burnNumber:commands.indexOf(b)+1,throttle:b.throttle,angle:b.angle});lastBurn=b;}
   displayThrust=thrust;displayAngle=b?.angle??90;
   const rate=thrust/(BASE.isp*BASE.g0);
   if(rate>0)h=Math.min(h,fuel/rate);
@@ -108,11 +109,12 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
   if(crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t,phase:chuteRequested&&t-deployment.t<CHUTE_RULE.inflationTime?"canopy opening":"descent",g:crewG};}
   if(packageId==="C"&&bagStart===null&&y<=airbagAt&&vy<0){bagStart=t;events.push({t,type:"airbag inflation initiated"});}
   if(bagStart!==null)bagInflation=Math.min(1,(t+h-bagStart)/IMPACT_HARDWARE.C.inflationTime);
+  if(b&&thrust>0){const e=burnExecution[commands.indexOf(b)];e.actualStart??=t;e.actualEnd=t+h;e.poweredSeconds+=h;e.fuelUsed+=rate*h;}
   x+=vx*h+0.5*ax*h*h;y=ny;vx+=ax*h;vy+=ay*h;fuel=Math.max(0,fuel-rate*h);t+=h;if(rate>0&&fuel<=1e-9&&!events.some(e=>e.type==="fuel exhausted"))events.push({t,type:"fuel exhausted"});
   if(t-history[history.length-1].t>=0.2||y===0)sample();
  }
  if(history[history.length-1].t!==t)sample();
- const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
+ const common={packageId,g,surface,atmosphere,airbagAt,craneAt,crane,bagInflation,burns:commands,burnExecution,dt,t,x,y,vx,vy,fuel,initialMass:dry+BASE.fuel,finalMass:dry+fuel,peakFlightG,peakOpeningG,peakFailureG,peakUnloadingG,timeAbove4g,timeAbove8g,firstOverLimit,history,chuteRequested,deployment,chuteState,inflation,integrity,peakChuteForce,events,reserveMet:fuel>=BASE.reserve};
  if(crane)return {...common,status:peakFlightG>BASE.limitG?"exceeds modeled load limit":crane.status,assessedG:peakFlightG,verticalSpeed:crane.released?0:null,horizontalSpeed:crane.released?0:null,impactKE:crane.released?0:null,limitations:["Idealized capture, controlled vertical lowering and initial stage clearance only; no tether swing, aerodynamic forces on separated bodies, capture shock or actual release contact mechanics. Stage retains all remaining fuel."]};
  if(y>0)return {...common,assessedG:Math.max(peakFlightG,peakFailureG??0),status:y>=20000?"descent corridor exited":"mission time limit reached"};
  events.push({t,type:"touchdown"});
