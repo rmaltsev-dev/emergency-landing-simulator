@@ -24,3 +24,11 @@ Source checkpoint: `aff90faed2399a1026c0906b70598bea98d76bbd` (Preview 27: consi
 
 ### Change tracking
 For each subsequent preview, record source commit, changes, test evidence, known issues, and next steps. Distinguish reported behavior from independently verified results. Keep beta baseline available while development proceeds.
+
+## 2026-12-02 — Preview 28
+
+- Teacher reported that adjusting parachute altitude by single increments was too slow.
+- Added explicit minus/plus buttons and retained editable numeric fields for parachute, airbag and sky crane altitudes. Added range guidance and empty-field checks for airbag and crane.
+- Source checkpoint: `d2e3aaeec13c8b06a8135e1ceddf49d98888e472`.
+- Preview 27 HTML unchanged; Preview 28 is a separate file.
+- Pending browser test: select existing altitude, type 100, verify increment/decrement, run mission, confirm recorded deployment command. Check range and empty values.
