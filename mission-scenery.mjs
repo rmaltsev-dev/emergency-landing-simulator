@@ -45,6 +45,8 @@ export function drawLander(ctx,x,y,packageId,point){
  // Visual severity heuristic only. Not a structural damage or crew injury model.
  export function impactAppearance(r){
   if(!r||r.y!==0||!Number.isFinite(r.verticalSpeed))return "airborne";
+  if(r.packageId==="E"&&r.crane?.released)return "released";
+  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight))return "airbag";
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
   if(r.contact?.lateralExceeded)return "crushed";
@@ -60,6 +62,8 @@ export function drawLander(ctx,x,y,packageId,point){
  export function drawTouchdown(ctx,x,ground,r,progress=1){
   const state=impactAppearance(r),dir=Math.sign(r.vx)||1,amount=Math.max(0,Math.min(1,progress));
   if(state==="airborne")return;
+  if(state==="released")return;
+  if(state==="airbag"){drawAirbagContact(ctx,x,ground,r,amount);return;}
   ctx.save();ctx.translate(x,ground);
   const skid=state==="skid"||state==="wreck"||state==="slide";
   if(skid){ctx.strokeStyle="#3b2927";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(dir*65*amount,3);ctx.stroke();ctx.translate(dir*65*amount,0)}
@@ -74,4 +78,29 @@ export function drawLander(ctx,x,y,packageId,point){
   if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
   ctx.restore();
   ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),46);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT — WRECK ILLUSTRATION",skid:"SLIDE LIMIT EXCEEDED — SKID ILLUSTRATION",slide:"SLIDING CONTACT — ILLUSTRATIVE MOTION",crushed:"HARD IMPACT — CRUSHED LANDER ILLUSTRATION",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — MODELED CONTACT LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.font="11px system-ui";ctx.fillStyle="#e0e7eb";ctx.fillText("Illustrative damage only • structural failure and crew survival not predicted",20,80);ctx.restore();
+ }
+
+ // Close-up schematic: vertical and horizontal scales are intentionally enlarged.
+ export function drawCraneCloseup(ctx,W,H,p,r){
+  const x=W*.68,y=H-48,stage=p.stageY??p.y,dx=(p.stageX??p.x)-p.x;
+  const px=x,py=y-18-Math.max(0,p.y)*3,stageX=x+Math.max(-W*.2,Math.min(W*.2,dx*3)),stageY=Math.max(55,y-38-stage*3);
+  ctx.save();ctx.fillStyle="#06111be8";ctx.fillRect(W*.43,43,W*.55,H-67);
+  ctx.strokeStyle="#70838d";ctx.beginPath();ctx.moveTo(W*.44,y);ctx.lineTo(W*.97,y);ctx.stroke();
+  if(p.phase==="lowering"){ctx.strokeStyle="#e4dfd4";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(stageX-12,stageY+7);ctx.lineTo(px-8,py-10);ctx.moveTo(stageX+12,stageY+7);ctx.lineTo(px+8,py-10);ctx.stroke()}
+  drawLander(ctx,px,py,"E",{});
+  ctx.save();ctx.translate(stageX,stageY);ctx.fillStyle="#aabcc6";ctx.fillRect(-24,-8,48,15);ctx.fillStyle="#607e91";ctx.fillRect(-10,-15,20,8);
+  if(p.thrust>0){ctx.fillStyle="#ffbc66";for(const i of [-17,17]){ctx.beginPath();ctx.moveTo(i-4,7);ctx.lineTo(i,12+15*p.thrust/50000);ctx.lineTo(i+4,7);ctx.fill()}}ctx.restore();
+  ctx.fillStyle="#50e0ca";ctx.font="bold 12px system-ui";ctx.fillText(p.phase==="departure"?"TETHER RELEASED / STAGE DEPARTURE":"SKY CRANE / CONTROLLED LOWERING",W*.45,61);
+  ctx.fillStyle="#e0e7eb";ctx.font="11px system-ui";ctx.fillText("Enlarged schematic • recorded positions",W*.45,76);
+  ctx.fillText("Tension: "+(Number.isFinite(p.tension)?Math.round(p.tension)+" N":"not sampled"),W*.45,92);ctx.restore();
+ }
+ export function drawAirbagContact(ctx,x,ground,r,progress){
+  const h=r.hardware,compression=h.compression??0,stroke=h.stroke||1;
+  const phase=Math.min(1,Math.max(0,progress)),squeeze=phase<.35?Math.sin(phase/.35*Math.PI/2):Math.max(0,1-(phase-.35)/.2);
+  const lift=phase>.55?Math.max(0,4*((phase-.55)/.45)*(1-(phase-.55)/.45))*(h.reboundHeight??0)*20:0;
+  ctx.save();ctx.translate(x,ground-lift);ctx.fillStyle="#d2a35f";ctx.strokeStyle="#ffd092";ctx.lineWidth=2;
+  const ry=10-6*squeeze*Math.min(1,compression/stroke);
+  for(const a of [-13,13]){ctx.beginPath();ctx.ellipse(a,-ry,13+3*squeeze,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  drawLander(ctx,0,-2*ry-8,"B",{});ctx.restore();
+  ctx.fillStyle="#06111be8";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,460),46);ctx.fillStyle="#ffc26b";ctx.font="bold 13px system-ui";ctx.fillText("AIRBAG FIRST COMPRESSION / ESTIMATED REBOUND",20,63);ctx.fillStyle="#e0e7eb";ctx.font="11px system-ui";ctx.fillText("Illustrative motion • rolling and subsequent contact unresolved",20,80);
  }
