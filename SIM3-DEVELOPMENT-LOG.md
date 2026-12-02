@@ -41,3 +41,11 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Added fixed-scale 150 m approach inset with live vertical speed and capped proportional velocity arrow; retains existing touchdown severity graphics and physics.
 - Source checkpoint: `48f3bfbbed93542cc8c85a7f3acecf652accacc1`.
 - Pending live browser verification: package F Earth, early/late deployment, vacuum destination, torn canopy, final approach at different replay speeds, hard versus safe touchdown. Preview 27 and 28 unchanged.
+
+## 2026-12-02 — Preview 30
+
+- Teacher reported duplicate A menu option and missing parachute package; requested Earth as initial control destination.
+- Source inspection confirmed all six package definitions intact and previous startup explicitly selected Mars. Duplicate menu symptom not reproduced independently.
+- Clear both select elements before populating; explicitly populate A–F from existing package definitions. Default to Earth (index 0) and package A.
+- Source checkpoint: `c66350a533f6d13e53c9ab4ad7b3b7aabd6dda0c`.
+- Pending live browser verification: fresh load Earth, exactly six unique package options, select B and F and verify parachute commands. Earlier previews unchanged.
