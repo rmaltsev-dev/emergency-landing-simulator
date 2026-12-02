@@ -114,21 +114,9 @@ export function missionFeasibility(world){
 }
 
 // Audit 2026-12-01: source scope, not a certification of all legacy evidence fields.
-export const SOURCE_AUDIT=Object.freeze({
- Earth:"Standard sea-level classroom reference; not local Albuquerque conditions.",
- Mars:"NASA fact sheet confirms 636 Pa at mean radius, approximate 214 K and molar mass 43.49 g/mol. Seasonal and site variation; derived isothermal density is not measured density.",
- Titan:"Huygens measured 146700 Pa and 93.65 K at landing site (doi:10.1038/nature04314); NASA TM-20220016292 section 2.1 gives 5.43 kg/m3. Effective scale height derived, not measured.",
- Venus:"NASA Venus fact sheet confirms 92 bar, 737 K, 43.45 g/mol; ideal gas density is a simplified estimate, not measured 65 kg/m3.",
- Pluto:"NASA Pluto fact sheet: approximately 13 microbar (1.3 Pa), surface temperature 24–38 K; no-drag control remains an approximation.",
- Moon:"Exosphere, no conventional continuum drag; pressure unset.",Mercury:"Exosphere, no conventional continuum drag; pressure unset.",Io:"Rare variable atmosphere; numerical profile unresolved.",Europa:"Catling and Kasting excerpt p.10 supports order-of-magnitude oxygen pressure 1e-8 to 1e-7 Pa.",Ganymede:"Same excerpt p.10 supports roughly 1e-7 Pa oxygen pressure.",
- Jupiter:"Classroom gravity is calculated, not effective rotating 1-bar gravity; detailed atmospheric reference values pending recheck.",Neptune:"Classroom gravity is calculated; detailed atmospheric reference values pending recheck.",
- ...Object.fromEntries(["b","c","d","e","f","g","h"].map(letter=>["TRAPPIST-1 "+letter,"NASA Webb overview supports qualitative atmospheric uncertainty; Gialluca et al. 2026 supports tenuous outgassing model classes, not exact classroom pressure/temperature pairs. Brightness/equilibrium numbers pending individual verification."])),
- "Kepler-10 b":"Specific vapor-pressure source and model range pending verification.", "55 Cancri e":"Hu et al. 2024 supports CO/CO2 atmosphere interpretation and possible magma ocean, not numerical classroom pressure or local temperature.", "LHS 1140 b":"Damiano et al. 2024 supports water-rich interpretation and disfavors H2-rich atmospheres; exact case pressures and solid site not established.", "GJ 1214 b":"NASA Webb 2023 summary supports reflective atmosphere and heavier molecules; 553 K approximate dayside emission temperature, not local air temperature.", "K2-18 b":"NASA Webb 2023 summary supports methane and CO2 inference; surface and equilibrium-temperature number not established by this check."
-});
-
 // Source audit 2026-12-01: evidence is distinct from numerical sensitivities.
 // Unverified ancillary temperature numbers omitted; no changes to trajectory inputs.
-const auditNotes={
+export const SOURCE_AUDIT=Object.freeze({
  Earth:"Standard sea-level training reference; exact reference citation pending audit.",
  Mars:"NASA fact sheet: 636 Pa at mean radius, average 214 K; actual pressure varies seasonally.",
  Titan:"Huygens measured 146700 Pa and 93.65 K at its landing site; NASA TM-20220016292 reports engineering density 5.43 kg/m³.",
@@ -153,5 +141,5 @@ const auditNotes={
  "55 Cancri e":"Hu 2024 indicates volatile atmosphere likely CO or CO2, potentially sustained by magma ocean; local pressure unknown.",
  "GJ 1214 b":"Kempton 2023: high-metallicity atmosphere with reflective clouds/haze; dayside brightness 553 ±9 K, not ground temperature.",
  "K2-18 b":"NASA Webb methane and CO2 observations; ocean interpretation hypothetical, no confirmed accessible solid surface."
-};
-for(const [world,note] of Object.entries(auditNotes))ENVIRONMENT_EVIDENCE[world].auditNote=note;
+});
+for(const [world,note] of Object.entries(SOURCE_AUDIT))ENVIRONMENT_EVIDENCE[world].auditNote=note;
