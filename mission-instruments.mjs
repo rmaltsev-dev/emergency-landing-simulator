@@ -21,9 +21,26 @@ export function flightData(r){
  });
 }
 export function missionEvents(r){return [...(r.events??[])].sort((a,b)=>a.t-b.t)}
+export function crewTimeline(r){
+ const history=r.history??[];if(!history.length)return [];
+ const end=history.at(-1).t,events=[{t:0,type:"Mission start"}];let burn=0,open=false;
+ for(const e of missionEvents(r)){
+ if(e.t<0||e.t>end+1e-8)continue;
+ let label=e.type;
+ if(e.type==="burn command started"){burn++;open=true;label="Burn "+burn+" command start";}
+ if(e.type==="burn command ended"){open=false;label="Burn "+burn+" command end";}
+ if(e.type==="fuel exhausted"){label="Fuel exhausted — thrust stops";open=false;}
+ if(e.type==="touchdown")label="Touchdown";
+ events.push({t:e.t,type:label});
+ }
+ if(open)events.push({t:end,type:"Burn "+burn+" command interrupted by mission end"});
+ events.push({t:end,type:"Mission end"});
+ const grouped=[];for(const e of events.sort((a,b)=>a.t-b.t)){const last=grouped.at(-1);if(last&&Math.abs(last.t-e.t)<1e-7)last.labels.push(e.type);else grouped.push({t:e.t,labels:[e.type]});}
+ return grouped.map((e,i)=>({...e,tag:String(i+1)}));
+}
 export function numericCSV(rows){if(!rows.length)return "";const keys=Object.keys(rows[0]);const cell=v=>typeof v==="number"?(Number.isFinite(v)?String(v):""):'"'+String(v??"").replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';return [keys.join(","),...rows.map(r=>keys.map(k=>cell(r[k])).join(","))].join("\r\n")}
 export function drawGraph(canvas,rows,key,events=[]){
- const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,group=GRAPH_GROUPS[key],L=88,R=W-22,T=25,B=H-45;
+ const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,group=GRAPH_GROUPS[key],L=88,R=W-22,T=events.some(e=>e.tag)?54:25,B=H-45;
  ctx.clearRect(0,0,W,H);ctx.fillStyle="#081925";ctx.fillRect(0,0,W,H);ctx.font="13px system-ui";ctx.fillStyle="#b4c8d4";
  if(!rows.length){ctx.fillText("No flight history for this trial.",20,35);return}
  const vals=rows.flatMap(r=>group.series.map(([k])=>r[k]).filter(Number.isFinite));
@@ -36,4 +53,8 @@ export function drawGraph(canvas,rows,key,events=[]){
  ctx.setLineDash([3,5]);ctx.strokeStyle="#70838d";for(const e of events){if(!Number.isFinite(e.t)||e.t>end)continue;ctx.beginPath();ctx.moveTo(X(e.t),T);ctx.lineTo(X(e.t),B);ctx.stroke()}ctx.setLineDash([]);
  const colors=["#50e0ca","#ffc26b","#ff8f77"];
  group.series.forEach(([k],i)=>{ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.setLineDash(k==="targetG"||k==="limitG"?[6,4]:[]);ctx.beginPath();let pen=false;for(const r of rows){if(!Number.isFinite(r[k])){pen=false;continue}const x=X(r.timeS),y=Y(r[k]);if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true}ctx.stroke()});ctx.setLineDash([]);
+ if(events.some(e=>e.tag)){
+  const lanes=[-Infinity,-Infinity,-Infinity];ctx.font="bold 11px system-ui";ctx.textAlign="center";
+  for(const e of events){if(!e.tag||!Number.isFinite(e.t))continue;const x=X(e.t),w=18+6*Math.max(0,e.tag.length-1);let lane=lanes.findIndex(last=>x-last>w+4);if(lane<0)lane=lanes.indexOf(Math.min(...lanes));const tx=Math.max(L+w/2,Math.min(R-w/2,x)),ty=5+lane*15;lanes[lane]=tx;ctx.strokeStyle="#9db3bf";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx,ty+14);ctx.lineTo(x,T);ctx.stroke();ctx.fillStyle="#365363";ctx.fillRect(tx-w/2,ty,w,14);ctx.fillStyle="#f1f5f9";ctx.fillText(e.tag,tx,ty+11);}
+ }
 }
