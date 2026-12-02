@@ -17,7 +17,7 @@ export const CHUTE_RULE = Object.freeze({inflationTime:2,damagePressure:3000,fai
 export const ENVIRONMENT_EVIDENCE={
  Earth:{pressurePa:101325,tempK:288,gas:"N2/O2",entryKm:120,source:"https://atmos.nmsu.edu/education_and_outreach/encyclopedia/atmospheric_parameters.htm"},
  Mars:{pressurePa:636,tempK:214,gas:"CO2",entryKm:120,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"},
- Titan:{pressurePa:146700,tempK:93.65,gas:"N2/methane",entryKm:800,source:"https://tfaws.nasa.gov/wp-content/uploads/TFAWS23-AT-15-Presentation.pdf"},
+ Titan:{pressurePa:146700,tempK:93.65,gas:"N2/methane",entryKm:800,source:"https://doi.org/10.1038/nature04314"},
  Venus:{pressurePa:9200000,tempK:737,gas:"CO2",entryKm:130,source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"},
  "TRAPPIST-1 d":{pressurePa:null,tempK:null,gas:"Unknown; thin secondary atmosphere, cloudy atmosphere or airless surface remain possible",source:"https://science.nasa.gov/missions/webb/webb-narrows-atmospheric-possibilities-for-earth-sized-exoplanet-trappist-1-d/"}
 };
@@ -26,10 +26,10 @@ export function isothermalScenario(pressurePa,tempK,molarMass,g,label){
  return {rho0:pressurePa*molarMass/(R*tempK),scaleHeight:R*tempK/(molarMass*g),pressurePa,tempK,molarMass,label};
 }
 export function trappistDScenario(mode,g){
- // Illustrative inputs within published plausible classes, not retrieved exact model profiles.
+ // Independent classroom sensitivity inputs inspired by published atmosphere classes, not retrieved profiles or established pressure bounds.
  // Gialluca et al. 2026 https://doi.org/10.3847/PSJ/ae6cef
  return mode==="thin"?isothermalScenario(600,280,.044,g,"Research-informed thin CO2 scenario; pressure and temperature assumed"):
- mode==="dense"?isothermalScenario(100000,300,.028,g,"Research-informed cloudy N2 scenario; pressure and temperature assumed"):null;
+ mode==="dense"?isothermalScenario(100000,300,.028,g,"Hypothetical N2 sensitivity scenario; pressure and temperature assumed, clouds not modeled"):null;
 }
 export function localAtmosphere(atmosphere,g,y,vx,vy){
  if(!atmosphere)return {pressurePa:0,density:0,dynamicPressure:0};
@@ -43,7 +43,7 @@ export const REFERENCE_PROFILES=Object.freeze({
  Earth:{pressurePa:101325,tempK:288.15,molarMass:.0289644,kind:"standard atmosphere",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"},
  Mars:{pressurePa:636,tempK:214,molarMass:.04349,kind:"published mean reference; site and season vary",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html?level=1"},
  Titan:{pressurePa:146700,tempK:93.65,molarMass:.02734,densityReference:5.43,kind:"Huygens pressure and temperature; NASA near-surface engineering density; effective exponential scale height",source:"https://doi.org/10.1038/nature04314",compositionSource:"https://ntrs.nasa.gov/api/citations/20220016292/downloads/TM-20220016292.pdf"},
- Venus:{pressurePa:9200000,tempK:737,molarMass:.04345,kind:"rounded planetary reference; ideal-gas approximation at high pressure",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/"}
+ Venus:{pressurePa:9200000,tempK:737,molarMass:.04345,kind:"rounded planetary reference; ideal-gas approximation at high pressure",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"}
 });
 export function referenceProfile(world,g){
  const r=REFERENCE_PROFILES[world];if(!r)return null;
@@ -64,8 +64,8 @@ Object.assign(ENVIRONMENT_EVIDENCE,{
  Moon:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; no conventional parachute braking.",source:RARE_SOURCE},
  Mercury:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; extreme surface temperature variation.",source:RARE_SOURCE},
  Io:{pressurePa:null,tempK:null,gas:"Tenuous variable sulfur dioxide atmosphere; vacuum drag approximation.",source:"https://science.nasa.gov/jupiter/moons/io/"},
- Europa:{pressurePa:1e-7,tempK:null,gas:"Tenuous oxygen exosphere; icy surface.",source:RARE_SOURCE},
- Ganymede:{pressurePa:1e-7,tempK:null,gas:"Tenuous oxygen exosphere; icy surface.",source:RARE_SOURCE},
+ Europa:{pressurePa:1e-7,tempK:null,gas:"Order-of-magnitude oxygen exosphere pressure; icy surface; not a collisional drag profile.",source:RARE_SOURCE},
+ Ganymede:{pressurePa:1e-7,tempK:null,gas:"Order-of-magnitude oxygen exosphere pressure; icy surface; not a collisional drag profile.",source:RARE_SOURCE},
  Jupiter:{pressurePa:null,referencePressurePa:100000,tempK:165,density:0.16,windMax:150,gas:"Hydrogen and helium; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"},
  Neptune:{pressurePa:null,referencePressurePa:100000,tempK:72,density:0.45,windMax:580,gas:"Hydrogen, helium, methane; values at 1 bar, NOT a solid surface.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"},
  "TRAPPIST-1 b":{pressurePa:null,tempK:null,brightnessTempK:490,gas:"Bare rock favored; thin oxygen atmosphere possible in models; thick atmosphere disfavored.",source:BC,scenarioSource:STUDY},
@@ -96,7 +96,7 @@ export function researchScenario(world,mode,g){
  };
  const extra={
  "Kepler-10 b":{cases:[[10,1800,.044],[80,2500,.044]],source:"https://doi.org/10.1088/2041-8205/741/2/l30",note:"Rock-vapor sensitivity, representative SiO molar mass; pressure below 100 Pa in published lava-ocean model; local gas temperature assumed."},
- "55 Cancri e":{cases:[[1000,1800,.028],[100000,2000,.044]],source:"https://doi.org/10.1038/s41586-024-07432-x",note:"CO/CO2 sensitivity; pressures and local gas temperatures assumed, not retrieved; solid surface hypothetical."},
+ "55 Cancri e":{cases:[[1000,1800,.028],[100000,2000,.044]],source:"https://doi.org/10.1038/s41586-024-07432-x",note:"CO/CO2 sensitivity; pressures and local gas temperatures assumed, not retrieved; magma ocean evidence makes solid landing especially speculative."},
  "LHS 1140 b":{cases:[[100000,250,.028],[500000,280,.044]],source:"https://doi.org/10.3847/2041-8213/ad5afa",note:"N2 and CO2 sensitivity cases; 1 and 5 bar classroom scenarios, local gas temperatures assumed; ice or solid landing site hypothetical."}
  };
  const x=extra[world];if(x){const [p,t,m]=x.cases[mode==="thin"?0:1];return {...isothermalScenario(p,t,m,g,x.note),source:x.source};}
@@ -112,3 +112,16 @@ export function missionFeasibility(world){
  if(world.surface==="hypothetical")return {kind:"conditional",reason:"Solid landing site and local environmental conditions are assumptions.",next:"Justify the assumed site and compare at least two environmental cases."};
  return {kind:"surface",reason:"Solid surface exists; local terrain not resolved.",next:"Evaluate the landing package."};
 }
+
+// Audit 2026-12-01: source scope, not a certification of all legacy evidence fields.
+export const SOURCE_AUDIT=Object.freeze({
+ Earth:"Standard sea-level classroom reference; not local Albuquerque conditions.",
+ Mars:"NASA fact sheet confirms 636 Pa at mean radius, approximate 214 K and molar mass 43.49 g/mol. Seasonal and site variation; derived isothermal density is not measured density.",
+ Titan:"Huygens measured 146700 Pa and 93.65 K at landing site (doi:10.1038/nature04314); NASA TM-20220016292 section 2.1 gives 5.43 kg/m3. Effective scale height derived, not measured.",
+ Venus:"NASA Venus fact sheet confirms 92 bar, 737 K, 43.45 g/mol; ideal gas density is a simplified estimate, not measured 65 kg/m3.",
+ Pluto:"Rare atmosphere approximation; specific 2015 pressure source pending recheck.",
+ Moon:"Exosphere, no conventional continuum drag; pressure unset.",Mercury:"Exosphere, no conventional continuum drag; pressure unset.",Io:"Rare variable atmosphere; numerical profile unresolved.",Europa:"Catling and Kasting excerpt p.10 supports order-of-magnitude oxygen pressure 1e-8 to 1e-7 Pa.",Ganymede:"Same excerpt p.10 supports roughly 1e-7 Pa oxygen pressure.",
+ Jupiter:"Classroom gravity is calculated, not effective rotating 1-bar gravity; detailed atmospheric reference values pending recheck.",Neptune:"Classroom gravity is calculated; detailed atmospheric reference values pending recheck.",
+ ...Object.fromEntries(["b","c","d","e","f","g","h"].map(letter=>["TRAPPIST-1 "+letter,"NASA Webb overview supports qualitative atmospheric uncertainty; Gialluca et al. 2026 supports tenuous outgassing model classes, not exact classroom pressure/temperature pairs. Brightness/equilibrium numbers pending individual verification."])),
+ "Kepler-10 b":"Specific vapor-pressure source and model range pending verification.", "55 Cancri e":"Hu et al. 2024 supports CO/CO2 atmosphere interpretation and possible magma ocean, not numerical classroom pressure or local temperature.", "LHS 1140 b":"Damiano et al. 2024 supports water-rich interpretation and disfavors H2-rich atmospheres; exact case pressures and solid site not established.", "GJ 1214 b":"No confirmed accessible solid surface; individual atmospheric citation pending verification.", "K2-18 b":"No confirmed accessible solid surface; individual atmospheric citation pending verification."
+});
