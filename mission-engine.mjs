@@ -1,6 +1,7 @@
 /* Mission Readiness v3 — classroom final-descent model, draft.
    SI units. Local flat surface, constant gravity, stationary atmosphere.
    No certified hardware, injury, terrain, or entry-heating model. */
+import {requiredProtection,progressiveSensitivity} from "./mission-protection.mjs";
 import {lowerCrane,CRANE} from "./mission-crane.mjs";
 import {assessAirbag} from "./mission-airbag.mjs";
 import {assessHorizontal} from "./mission-contact.mjs";
@@ -115,6 +116,8 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  if(y>0)return {...common,status:"no touchdown within modeled window"};
  const verticalSpeed=Math.max(0,-vy),horizontalSpeed=Math.abs(vx);
  const hardware=packageId==="C"?assessAirbag({mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation,ambientPa:atmosphere?atmosphere.rho0*g*atmosphere.scaleHeight:0}):assessImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,bagInflation});
+ const protection=packageId==="B"?requiredProtection({mass:dry+fuel,g,verticalSpeed,horizontalSpeed}):null;
+ const progressive=["A","D","F"].includes(packageId)?progressiveSensitivity({mass:dry+fuel,g,verticalSpeed,stroke:hardware.stroke,forceLimit:hardware.forceLimit}):null;
  const usableStroke=hardware?.stroke??null;
  const netDecel=usableStroke===null||usableStroke<=0?null:verticalSpeed**2/(2*usableStroke);
  const averageCrewG=packageId==="C"&&!hardware.failed?null:netDecel===null?null:(netDecel+g)/BASE.g0;
@@ -127,6 +130,6 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  const verticalImpulse=(dry+fuel)*verticalSpeed;
  const averageGroundSupportForce=packageId==="C"?null:netDecel===null?null:(dry+fuel)*(netDecel+g);
  const status=packageId==="E"?"sky crane capture not achieved — uncontrolled touchdown":flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":contact.failed?"horizontal contact design limit exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":contact.combinedG===null?"vertical load within target; horizontal impact unresolved":"within modeled load target";
- return {...common,status,hardware,contact,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
+ return {...common,status,hardware,contact,protection,progressive,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
  limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"?["Airbag first compression uses nonlinear gas pressure; peak vertical support load estimated, time-average load and coupled rolling/rebound not resolved. Rebound height is an ideal sensitivity estimate."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane capture conditions were not achieved before ground contact."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["No validated effective stopping distance for this package."]:[])]};
 }
