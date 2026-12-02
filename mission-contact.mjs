@@ -26,3 +26,37 @@ export function assessHorizontal({packageId,mass,g,verticalSpeed,horizontalSpeed
  const travelExceeded=slideDistance===null||slideDistance>spec.maxSlideM;
  return {...base,mu,spec,normalForce:normal,peakAverageLateralForce:lateralForce,combinedG,combinedForcePerCrew:100*g0*combinedG,compressionTime:tz,overlapTime:v>0?t1:0,slideDistance,stopTime:t2===null?null:t1+t2,compressionSlide:d1,postCompressionSlide:d2,residualHorizontalSpeed:v1,frictionWork:slideDistance===null?null:mass*a1*d1+mass*a2*d2,lateralExceeded,travelExceeded,failed:lateralExceeded||travelExceeded,status:lateralExceeded?"lateral equipment capacity exceeded":travelExceeded?"slide distance exceeds design allowance":v>0.1?"modeled sliding within allowance":"negligible horizontal motion",reason:"Required average contact loads and ideal stopping distance assuming intact hardware; actual post-failure motion and peak shock unknown."};
 }
+
+// Assumed upright rigid-body geometry (m). Radius of gyration about COM in pitch.
+export const STABILITY_GEOMETRY=Object.freeze({
+ A:{halfWidth:1.5,comHeight:2.0,radiusGyration:1.5},
+ B:{halfWidth:.65,comHeight:2.4,radiusGyration:1.4},
+ C:{halfWidth:1.8,comHeight:1.5,radiusGyration:1.4},
+ D:{halfWidth:.85,comHeight:2.4,radiusGyration:1.5},
+ E:{halfWidth:.65,comHeight:2.4,radiusGyration:1.4},
+ F:{halfWidth:1.2,comHeight:1.5,radiusGyration:1.3}
+});
+// Conditional sticking-edge pivot approximation after vertical compression.
+// Flat sliding does not imply a snag; only consider pivot if friction can overcome restoring moment.
+export function assessStability({packageId,mass,g,horizontalSpeed,contact,hardwareFailed=false}){
+ const geom=STABILITY_GEOMETRY[packageId],spec=CONTACT[packageId],{halfWidth:b,comHeight:h,radiusGyration:k}=geom;
+ const u=Math.max(0,contact.residualHorizontalSpeed??horizontalSpeed);
+ const radius=Math.hypot(b,h),inertia=mass*(k*k+radius*radius);
+ const barrier=mass*g*(radius-h),angularMomentum=mass*h*u,rotationEnergy=angularMomentum**2/(2*inertia);
+ const momentRatio=spec.mu*h/b,edgePossible=momentRatio>=1;
+ const tipped=!hardwareFailed&&edgePossible&&rotationEnergy>barrier&&u>0;
+ return {geometry:geom,entrySpeed:u,momentRatio,edgePossible,barrierJ:barrier,rotationEnergyJ:rotationEnergy,tipped,tipAngleDeg:Math.atan2(b,h)*180/Math.PI,angularSpeed:tipped?Math.sqrt(2*(rotationEnergy-barrier)/inertia):0,status:hardwareFailed?"equipment already failed":tipped?"tip-over predicted under sticking-edge assumption":edgePossible?"restoring energy barrier not crossed":"sliding favored over tipping",basis:"Rigid upright body; conditional sticking-edge pivot after compression. No terrain snag, attitude dynamics or subsequent side-impact load resolved."};
+}
+// Ballistic secondary airbag hops; instantaneous inelastic contacts with Coulomb impulse.
+// First compression is handled by gas spring model; subsequent contacts use same restitution.
+export function assessHops({mass,g,verticalSpeed,horizontalSpeed,restitution=.25,mu=.30}){
+ let v=verticalSpeed,u=horizontalSpeed,t=0,x=0,loss=0;const hops=[];
+ for(let i=0;i<20&&v>.02;i++){
+  const impulse=mass*(1+restitution)*v,afterU=Math.max(0,u-mu*impulse/mass),up=restitution*v;
+  loss+=.5*mass*(v*v-up*up+u*u-afterU*afterU);
+  const duration=2*up/g,height=up*up/(2*g);
+  hops.push({number:i+1,start:t,duration,height,upSpeed:up,horizontalSpeed:afterU,startX:x,endX:x+afterU*duration});
+  t+=duration;x+=afterU*duration;v=up;u=afterU;
+ }
+ return {hops,elapsed:t,distance:x,residualHorizontalSpeed:u,residualVerticalSpeed:v,dissipatedJ:loss,energyResidualJ:.5*mass*(verticalSpeed**2+horizontalSpeed**2)-loss-.5*mass*(v*v+u*u),basis:"Instantaneous restitution and friction impulse; ballistic hops, no gas venting or rolling resistance."};
+}
