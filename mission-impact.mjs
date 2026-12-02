@@ -35,7 +35,7 @@ export function sequentialImpact({packageId,mass,g,verticalSpeed,horizontalSpeed
   const verticalG=normal/(mass*g0);
   peakG=Math.max(peakG,load);peakLateral=Math.max(peakLateral,moving>0?lateral:0);
   above8+=(verticalG>8?duration:load>8?moving:0);above4+=(verticalG>4?duration:load>4?moving:0);
-  stages.push({name,start:elapsed,end:elapsed+duration,duration,stroke,entrySpeed:vin,exitSpeed:v,entryHorizontal:uin,exitHorizontal:u,supportN:normal,crewG:load,absorbedJ:normal*stroke,frictionJ:lateral*dx});
+  stages.push({name,start:elapsed,end:elapsed+duration,duration,stroke,entrySpeed:vin,exitSpeed:v,entryHorizontal:uin,exitHorizontal:u,supportN:normal,crewG:load,verticalG,lateralDuration:moving,absorbedJ:normal*stroke,frictionJ:lateral*dx});
   elapsed+=duration;slide+=dx;compression+=stroke;work+=normal*stroke;frictionWork+=lateral*dx;
  }
  if(hw&&packageId!=="C"){
