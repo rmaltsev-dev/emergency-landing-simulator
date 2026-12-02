@@ -50,6 +50,7 @@ export function drawLander(ctx,x,y,packageId,point){
 
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
+  if(r.hardware?.failed||r.assessedG>8)return "crushed";
   if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&h<10)return "airbag";
   if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
