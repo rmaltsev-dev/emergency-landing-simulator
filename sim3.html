@@ -38,6 +38,7 @@ $("clear").onclick=()=>{burns=[];showBurns()};
 function draw(point,path=[],impactProgress=1){
  const W=canvas.width,H=canvas.height,w=active?.world||worlds[+$("world").value].name,pkg=active?.result.packageId||$("pkg").value;
  const ground=drawLandscape(ctx,W,H,w,point,pkg,active?.result.atmosphere);
+ if(["none","unconfirmed"].includes(active?.result.surface??worlds[+$("world").value].surface))return;
  const all=active?.result.history||path,minX=Math.min(0,...all.map(p=>p.x)),maxX=Math.max(100,...all.map(p=>p.x)),maxY=Math.max(2000,...all.map(p=>p.y));
  const sx=x=>75+(x-minX)/(maxX-minX)*(W-150),sy=y=>ground-18-y/maxY*(ground-100);
  ctx.font="12px system-ui";ctx.strokeStyle="#e4edf04a";ctx.fillStyle="#f5f0e5";ctx.lineWidth=1;
