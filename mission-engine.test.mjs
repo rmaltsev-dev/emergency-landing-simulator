@@ -9,7 +9,7 @@ near(a.averageCrewG,(a.verticalSpeed**2/(2*.6)+.62)/9.81,1e-7);
 const b=simulate({packageId:"C",g:0.62,burns:[{start:0,duration:2,throttle:.5,angle:90}]});
 near(b.fuel,800-50000*.5*2/(300*9.81),1e-6);
 assert(b.verticalSpeed<a.verticalSpeed,"Braking should reduce vertical impact speed");
-assert(simulate({packageId:"B",g:3.71}).averageCrewG===null,"Unknown crush must not invent crew load");
+assert(Number.isFinite(simulate({packageId:"B",g:3.71}).averageCrewG),"B required average load using assumed deformation");
 assert(simulate({packageId:"A",g:24.8,surface:"none"}).status==="alternative mission required","No surface");
 let rejected=false;try{simulate({packageId:"F",g:3.71,burns:[{start:0,duration:1,throttle:1,angle:90}]})}catch(e){rejected=true}assert(rejected,"F burn rejected");
 const c=simulate({packageId:"C",g:9.81,burns:[{start:0,duration:100,throttle:1,angle:90}]});assert(c.fuel>=0&&c.finalMass>=3460,"No negative fuel");
@@ -44,7 +44,7 @@ verify(Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)<.1,"drag timestep con
 verify(drag.fuel===800,"passive package fuel");
 let overlap=false;try{simulate({packageId:"A",g:1.62,burns:[{start:0,duration:2,throttle:1,angle:90},{start:1,duration:2,throttle:1,angle:90}]})}catch(e){overlap=true}
 verify(overlap,"overlapping burns rejected");
-verify(simulate({packageId:"E",g:1.62}).averageCrewG===null,"sky crane not falsely evaluated");
+verify(simulate({packageId:"E",g:1.62}).capsuleEstimate.stroke===.10,"Uncontrolled sky crane contact estimate");
 console.log({additionalChecks:checks,summaries,titanIllustrative:{speed:drag.verticalSpeed,crewG:drag.averageCrewG,time:drag.t,dtDifference:Math.abs(drag.verticalSpeed-dragFine.verticalSpeed)}});
 
 import {ATMOSPHERES,CHUTE_RULE} from "./mission-atmospheres.mjs";
