@@ -51,7 +51,7 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
    const start=t,origin=x;
    for(const point of crane.history.slice(1))history.push({...point,t:start+point.t,x:origin,vx:0,stageX:origin+point.stageX});
    events.push({t:start,type:"sky crane capture"},...crane.events.map(e=>({...e,t:start+e.t})));
-   t+=crane.t;fuel=crane.fuel;y=Math.max(0,crane.payloadAltitude);vx=0;vy=crane.released?0:crane.history.at(-1)?.vy??0;peakFlightG=Math.max(peakFlightG,crane.peakCrewG);
+   t+=crane.t;fuel=crane.fuel;y=Math.max(0,crane.payloadAltitude);vx=0;vy=crane.released?0:crane.history.at(-1)?.vy??0;peakFlightG=Math.max(peakFlightG,crane.peakCrewG);for(let i=1;i<crane.history.length;i++){const p=crane.history[i],h=p.t-crane.history[i-1].t;if(p.crewG>BASE.targetG)timeAbove4g+=h;if(p.crewG>BASE.limitG){timeAbove8g+=h;if(firstOverLimit===null)firstOverLimit={t:start+crane.history[i-1].t,phase:p.phase,g:p.crewG};}}
    break;
   }
   let h=Math.min(dt,maxTime-t);
