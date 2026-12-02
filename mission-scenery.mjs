@@ -28,8 +28,8 @@ export function drawLandscape(ctx,W,H,world,point,packageId,atmosphere){
  for(let i=0;i<85;i++){const xx=mod(i*97.3-x*.6,W+40)-20,yy=ground+noise(i+51)*48;const r=1+noise(i+8)*5;ctx.fillStyle=p[5];ctx.beginPath();ctx.ellipse(xx,yy,r*1.8,r*.55,0,0,Math.PI*2);ctx.fill()}
  if(p[6]==="ice"){ctx.strokeStyle=p[5];ctx.lineWidth=1.5;for(let i=0;i<7;i++){const xx=mod(i*151-x*.6,W+100)-50;ctx.beginPath();ctx.moveTo(xx,ground);ctx.lineTo(xx+22,ground+14);ctx.lineTo(xx-9,H);ctx.stroke()}}
  if(p[6]==="haze"||p[6]==="dust"){const haze=ctx.createLinearGradient(0,ground-150,0,ground);haze.addColorStop(0,"transparent");haze.addColorStop(1,world==="Titan"?"#e6a75a77":"#d4a17b55");ctx.fillStyle=haze;ctx.fillRect(0,ground-150,W,150)}
- ctx.fillStyle="#06111bcc";ctx.fillRect(10,10,W-20,27);ctx.fillStyle="#f5f0e5";ctx.font="12px system-ui";ctx.fillText(world.toUpperCase()+" // "+(p[6]==="hypothetical"?"HYPOTHETICAL SCENERY":"ILLUSTRATIVE SCENERY")+" • "+(atmosphere?"ATMOSPHERE MODEL":"VACUUM CONTROL"),18,28);
- ctx.fillStyle="#06111bd9";ctx.fillRect(0,H-23,W,23);ctx.fillStyle="#e5e9ec";ctx.fillText("FLAT COLLISION SURFACE • scenery is visual only • axes not to scale",12,H-7);
+ ctx.fillStyle="#06111bcc";ctx.fillRect(10,10,W-20,27);ctx.fillStyle="#f5f0e5";ctx.font="12px system-ui";ctx.fillText(world.toUpperCase()+" // "+(atmosphere?"ATMOSPHERIC DESCENT":"VACUUM DESCENT"),18,28);
+ 
  return ground;
 }
 export function drawLander(ctx,x,y,packageId,point){
@@ -79,7 +79,7 @@ export function drawLander(ctx,x,y,packageId,point){
   }else{ctx.rotate(state==="hard"?dir*.18:0);drawLander(ctx,0,-18,r.packageId,{chute:false,thrust:0,bagInflation:r.bagInflation});}
   if(r.deployment){ctx.fillStyle="#d6a76b";ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-44,-4);ctx.lineTo(-62,0);ctx.closePath();ctx.fill()}
   ctx.restore();
-  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),46);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT — WRECK ILLUSTRATION",skid:"SLIDE LIMIT EXCEEDED — SKID ILLUSTRATION",slide:"SLIDING CONTACT — ILLUSTRATIVE MOTION",crushed:"HARD IMPACT — CRUSHED LANDER ILLUSTRATION",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — MODELED CONTACT LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.font="11px system-ui";ctx.fillStyle="#e0e7eb";ctx.fillText("Illustrative damage only • structural failure and crew survival not predicted",20,80);ctx.restore();
+  ctx.save();ctx.font="bold 14px system-ui";ctx.fillStyle="#07121de6";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,470),27);ctx.fillStyle=state==="settled"?"#50e0ca":"#ffc26b";ctx.fillText(({wreck:"HIGH-ENERGY IMPACT",skid:"SLIDE LIMIT EXCEEDED",slide:"SLIDING CONTACT",crushed:"HARD IMPACT — LANDER CRUSHED",hard:"HARD TOUCHDOWN — DAMAGE POSSIBLE",settled:"TOUCHDOWN — LOAD WITHIN TARGET",unassessed:"TOUCHDOWN — IMPACT LOAD NOT EVALUATED"})[state],20,63);ctx.restore();
  }
 
  // Close-up schematic: vertical and horizontal scales are intentionally enlarged.
@@ -104,5 +104,5 @@ export function drawLander(ctx,x,y,packageId,point){
   const ry=10-6*squeeze*Math.min(1,compression/stroke);
   for(const a of [-13,13]){ctx.beginPath();ctx.ellipse(a,-ry,13+3*squeeze,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke()}
   drawLander(ctx,0,-2*ry-8,"B",{});ctx.restore();
-  ctx.fillStyle="#06111be8";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,460),46);ctx.fillStyle="#ffc26b";ctx.font="bold 13px system-ui";ctx.fillText("AIRBAG FIRST COMPRESSION / ESTIMATED REBOUND",20,63);ctx.fillStyle="#e0e7eb";ctx.font="11px system-ui";ctx.fillText("Illustrative motion • rolling and subsequent contact unresolved",20,80);
+  ctx.fillStyle="#06111be8";ctx.fillRect(12,45,Math.min(ctx.canvas.width-24,460),27);ctx.fillStyle="#ffc26b";ctx.font="bold 13px system-ui";ctx.fillText("AIRBAG COMPRESSION / REBOUND",20,63);
  }
