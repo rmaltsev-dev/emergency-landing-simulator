@@ -18,6 +18,7 @@ const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x
 function ridge(ctx,W,H,base,amp,shift,color,seed){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);for(let x=-12;x<=W+12;x+=4){const u=(x+shift)/100;const i=Math.floor(u),f=u-i,k=f*f*(3-2*f);const n=noise(i+seed)*(1-k)+noise(i+1+seed)*k;ctx.lineTo(x,base-amp*(.25+.75*n)-Math.sin(u*2.7+seed)*amp*.12)}ctx.lineTo(W,H);ctx.closePath();ctx.fill()}
 export function drawLandscape(ctx,W,H,world,point,packageId,atmosphere){
  const p=palettes[world]||fallback,alt=Math.max(0,point?.y??2000),x=point?.x??0,ground=H-48;
+ if(["Jupiter","Neptune","GJ 1214 b","K2-18 b"].includes(world)){ctx.fillStyle="#101d31";ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffc26b";ctx.font="bold 16px system-ui";ctx.fillText(world.toUpperCase()+" // NO CONFIRMED SOLID LANDING SURFACE",20,35);ctx.font="13px system-ui";ctx.fillText("Alternative mission required; no surface trajectory displayed.",20,58);return ground;}
  const sky=ctx.createLinearGradient(0,0,0,ground);sky.addColorStop(0,p[0]);sky.addColorStop(1,p[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
  if(["vacuum","ice","hypothetical"].includes(p[6])){ctx.fillStyle="#e1e8ee";for(let i=0;i<100;i++){ctx.globalAlpha=.2+noise(i)*.65;ctx.fillRect(mod(i*137.3-x*.008,W),noise(i+100)*ground*.65,i%11===0?2:1,i%11===0?2:1)}ctx.globalAlpha=1}
  if(world==="Europa"){ctx.fillStyle="#d5b8a0";ctx.beginPath();ctx.arc(W*.78,ground*.22,42,0,Math.PI*2);ctx.fill();ctx.save();ctx.clip();ctx.fillStyle="#aa826b";for(let i=0;i<5;i++)ctx.fillRect(W*.78-45,ground*.22-35+i*17,90,6);ctx.restore()}
@@ -46,9 +47,10 @@ export function drawLander(ctx,x,y,packageId,point){
  export function impactAppearance(r){
   if(!r||r.y!==0||!Number.isFinite(r.verticalSpeed))return "airborne";
   if(r.packageId==="E"&&r.crane?.released)return "released";
-  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight))return "airbag";
+
   const v=r.verticalSpeed,h=r.horizontalSpeed??0;
   if(Math.hypot(v,h)>=40)return "wreck";
+  if(r.packageId==="C"&&!r.hardware?.failed&&Number.isFinite(r.hardware?.reboundHeight)&&h<10)return "airbag";
   if(r.contact?.lateralExceeded)return "crushed";
   if(r.contact?.travelExceeded)return "skid";
   if(r.contact?.slideDistance>0.1&&!r.hardware?.failed)return "slide";
