@@ -60,7 +60,7 @@ const STUDY="https://doi.org/10.3847/PSJ/ae6cef";
 const WEBB="https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-is-webb-revealing-about-the-trappist-1-system/";
 const BC="https://www.nature.com/articles/s41550-026-02806-9";
 Object.assign(ENVIRONMENT_EVIDENCE,{
- Pluto:{pressurePa:1,tempK:null,gas:"Nitrogen-dominated; 2015 pressure reference; seasonal variation. Vacuum approximation neglects small drag.",source:"https://science.nasa.gov/blogs/new-horizons/2015/11/13/radio-signals-from-earth-probe-plutos-atmosphere/"},
+ Pluto:{pressurePa:1.3,tempK:null,gas:"Nitrogen-dominated; approximate reference pressure, seasonally variable. NASA surface temperature range 24–38 K is not a local air temperature profile. No-drag approximation.",source:"https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html?level=1"},
  Moon:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; no conventional parachute braking.",source:RARE_SOURCE},
  Mercury:{pressurePa:null,tempK:null,gas:"Collisionless exosphere; extreme surface temperature variation.",source:RARE_SOURCE},
  Io:{pressurePa:null,tempK:null,gas:"Tenuous variable sulfur dioxide atmosphere; vacuum drag approximation.",source:"https://science.nasa.gov/jupiter/moons/io/"},
@@ -78,8 +78,8 @@ Object.assign(ENVIRONMENT_EVIDENCE,{
  "Kepler-10 b":{pressurePa:null,tempK:null,gas:"Highly irradiated rocky planet; atmospheric profile not established in this database.",source:"https://exoplanet.ipac.caltech.edu/overview/Kepler-10%20b"},
  "LHS 1140 b":{pressurePa:null,tempK:null,gas:"Water-rich interpretation supported; hydrogen-rich atmosphere disfavored; solid landing site unconfirmed.",source:"https://authors.library.caltech.edu/records/w3vt2-5bb83"},
  "55 Cancri e":{pressurePa:null,tempK:null,brightnessTempK:1813,gas:"Possible CO or CO2 atmosphere; probable magma ocean; solid landing conditions unconfirmed.",source:"https://www.jpl.nasa.gov/news/nasas-webb-hints-at-possible-atmosphere-surrounding-rocky-exoplanet/"},
- "GJ 1214 b":{pressurePa:null,tempK:null,brightnessTempK:553,gas:"Reflective high-metallicity atmosphere; cloud/haze; no confirmed solid landing site.",source:"https://www.nature.com/articles/s41586-023-06159-5"},
- "K2-18 b":{pressurePa:null,tempK:null,equilibriumTempK:258,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://doi.org/10.1073/pnas.2416194122"}
+ "GJ 1214 b":{pressurePa:null,tempK:null,brightnessTempK:553,gas:"Reflective high-metallicity atmosphere; cloud/haze; no confirmed solid landing site.",source:"https://science.nasa.gov/universe/exoplanets/nasas-webb-takes-closest-look-yet-at-mysterious-planet/"},
+ "K2-18 b":{pressurePa:null,tempK:null,equilibriumTempK:258,gas:"Methane and CO2 observed; sub-Neptune; surface conditions unconfirmed.",source:"https://science.nasa.gov/missions/webb/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/"}
 });
 // Explicit engineering sensitivity cases, NOT retrieved climate-model profiles.
 // b/c pressures below modeled emission constraints in Gialluca et al.
@@ -119,9 +119,9 @@ export const SOURCE_AUDIT=Object.freeze({
  Mars:"NASA fact sheet confirms 636 Pa at mean radius, approximate 214 K and molar mass 43.49 g/mol. Seasonal and site variation; derived isothermal density is not measured density.",
  Titan:"Huygens measured 146700 Pa and 93.65 K at landing site (doi:10.1038/nature04314); NASA TM-20220016292 section 2.1 gives 5.43 kg/m3. Effective scale height derived, not measured.",
  Venus:"NASA Venus fact sheet confirms 92 bar, 737 K, 43.45 g/mol; ideal gas density is a simplified estimate, not measured 65 kg/m3.",
- Pluto:"Rare atmosphere approximation; specific 2015 pressure source pending recheck.",
+ Pluto:"NASA Pluto fact sheet: approximately 13 microbar (1.3 Pa), surface temperature 24–38 K; no-drag control remains an approximation.",
  Moon:"Exosphere, no conventional continuum drag; pressure unset.",Mercury:"Exosphere, no conventional continuum drag; pressure unset.",Io:"Rare variable atmosphere; numerical profile unresolved.",Europa:"Catling and Kasting excerpt p.10 supports order-of-magnitude oxygen pressure 1e-8 to 1e-7 Pa.",Ganymede:"Same excerpt p.10 supports roughly 1e-7 Pa oxygen pressure.",
  Jupiter:"Classroom gravity is calculated, not effective rotating 1-bar gravity; detailed atmospheric reference values pending recheck.",Neptune:"Classroom gravity is calculated; detailed atmospheric reference values pending recheck.",
  ...Object.fromEntries(["b","c","d","e","f","g","h"].map(letter=>["TRAPPIST-1 "+letter,"NASA Webb overview supports qualitative atmospheric uncertainty; Gialluca et al. 2026 supports tenuous outgassing model classes, not exact classroom pressure/temperature pairs. Brightness/equilibrium numbers pending individual verification."])),
- "Kepler-10 b":"Specific vapor-pressure source and model range pending verification.", "55 Cancri e":"Hu et al. 2024 supports CO/CO2 atmosphere interpretation and possible magma ocean, not numerical classroom pressure or local temperature.", "LHS 1140 b":"Damiano et al. 2024 supports water-rich interpretation and disfavors H2-rich atmospheres; exact case pressures and solid site not established.", "GJ 1214 b":"No confirmed accessible solid surface; individual atmospheric citation pending verification.", "K2-18 b":"No confirmed accessible solid surface; individual atmospheric citation pending verification."
+ "Kepler-10 b":"Specific vapor-pressure source and model range pending verification.", "55 Cancri e":"Hu et al. 2024 supports CO/CO2 atmosphere interpretation and possible magma ocean, not numerical classroom pressure or local temperature.", "LHS 1140 b":"Damiano et al. 2024 supports water-rich interpretation and disfavors H2-rich atmospheres; exact case pressures and solid site not established.", "GJ 1214 b":"NASA Webb 2023 summary supports reflective atmosphere and heavier molecules; 553 K approximate dayside emission temperature, not local air temperature.", "K2-18 b":"NASA Webb 2023 summary supports methane and CO2 inference; surface and equilibrium-temperature number not established by this check."
 });
