@@ -4,8 +4,8 @@
 import {requiredProtection,progressiveSensitivity} from "./mission-protection.mjs";
 import {lowerCrane,CRANE} from "./mission-crane.mjs";
 import {assessAirbag} from "./mission-airbag.mjs";
-import {assessHorizontal} from "./mission-contact.mjs";
-import {assessImpact,IMPACT_HARDWARE} from "./mission-impact.mjs";
+import {assessHorizontal,CONTACT} from "./mission-contact.mjs";
+import {assessImpact,IMPACT_HARDWARE,sequentialImpact} from "./mission-impact.mjs";
 import {CHUTE_RULE} from "./mission-atmospheres.mjs";
 export const BASE = Object.freeze({dry:3200,fuel:800,reserve:80,thrust:50000,isp:300,g0:9.81,altitude:2000,vx:20,vy:-60,targetG:4,limitG:8});
 export const PACKAGES = Object.freeze({
@@ -131,15 +131,17 @@ export function simulate({packageId,g,surface="solid",atmosphere=null,burns=[],a
  const residualSpeed=hardware?.failed?(hardware.residualSpeed??verticalSpeed):0;
  const fallbackG=hardware?.failed?(residualSpeed**2/(2*.10)+g)/BASE.g0:0;
  const contactStroke=packageId==="C"?Math.max(.001,hardware.compression??.10):usableStroke??.10;
+ const sequence=packageId==="C"?null:sequentialImpact({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,contactSpec:CONTACT[packageId]});
  const contact=assessHorizontal({packageId,mass:dry+fuel,g,verticalSpeed,horizontalSpeed,hardware:{stroke:contactStroke,failed:false}});
- const touchdownEstimateG=Math.max(fallbackG,contact.combinedG??0,averageCrewG??0,packageId==="C"?(hardware.peakForce??0)/((dry+fuel)*BASE.g0):0);
+ if(sequence)Object.assign(contact,{combinedG:sequence.peakG,slideDistance:sequence.slideDistance,peakAverageLateralForce:sequence.peakLateral,frictionWork:sequence.frictionWork,lateralExceeded:sequence.lateralExceeded,travelExceeded:sequence.travelExceeded,failed:sequence.lateralExceeded||sequence.travelExceeded,stopTime:sequence.elapsed,residualHorizontalSpeed:sequence.residualHorizontalSpeed,postCompressionSlide:sequence.postCompressionSlide,status:sequence.lateralExceeded?"lateral equipment capacity exceeded":sequence.travelExceeded?"slide distance exceeds design allowance":"sequential contact within allowance",reason:"Sequential constant support and Coulomb friction; no tipping or actual structural fracture trajectory."});
+ const touchdownEstimateG=sequence?sequence.peakG:Math.max(fallbackG,contact.combinedG??0,averageCrewG??0,packageId==="C"?(hardware.peakForce??0)/((dry+fuel)*BASE.g0):0);
  const residualContact={speed:residualSpeed,stroke:.10,requiredG:fallbackG,basis:"After impact hardware capacity is exhausted, residual vertical energy is stopped over an assumed 0.10 m capsule deformation. Lateral load uses intact-contact sensitivity, not a resolved wreck trajectory."};
  const airbagPeakG=packageId==="C"&&hardware.peakForce!=null?hardware.peakForce/((dry+fuel)*BASE.g0):null;
  const assessedG=Math.max(touchdownEstimateG,flightAssessmentG);
- const verticalStoppingTime=packageId==="C"?null:netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
+ const verticalStoppingTime=sequence?sequence.stages.filter(s=>s.stroke>0).reduce((sum,s)=>sum+s.duration,0):packageId==="C"?null:netDecel===null?null:verticalSpeed===0?0:verticalSpeed/netDecel;
  const verticalImpulse=(dry+fuel)*verticalSpeed;
  const averageGroundSupportForce=packageId==="C"?null:netDecel===null?null:(dry+fuel)*(netDecel+g);
  const status=packageId==="E"?"sky crane capture not achieved — uncontrolled touchdown":flightAssessmentG>BASE.limitG||(assessedG!==null&&assessedG>BASE.limitG)?"exceeds modeled load limit":hardware?.failed?"impact equipment capacity exceeded":contact.failed?"horizontal contact design limit exceeded":assessedG===null?"impact load not evaluated":assessedG>BASE.targetG?"above design target":contact.combinedG===null?"vertical load within target; horizontal impact unresolved":"within modeled load target";
- return {...common,status,hardware,contact,protection,progressive,capsuleEstimate,residualContact,touchdownEstimateG,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
+ return {...common,status,hardware,contact,sequence,protection,progressive,capsuleEstimate,residualContact,touchdownEstimateG,airbagPeakG,verticalSpeed,horizontalSpeed,impactKE:0.5*(dry+fuel)*(vx*vx+vy*vy),netDecel,averageCrewG,supportForcePerCrew,assessedG,verticalStoppingTime,verticalImpulse,averageGroundSupportForce,averageGroundNetForce:packageId==="C"?null:netDecel===null?null:(dry+fuel)*netDecel,
  limitations:[...(hardware?.failed?["Impact protection capacity exceeded: available-stroke crew load is a required average, not the actual post-failure load."]:[]),...(packageId==="C"?["Airbag first compression uses nonlinear gas pressure; peak vertical support load estimated, time-average load and coupled rolling/rebound not resolved. Rebound height is an ideal sensitivity estimate."]:[]),...(packageId==="C"&&bagInflation<1?["Airbags were not fully inflated at contact."]:[]),...(p.chute&&!chute?["Parachute is not providing drag; atmospheric package performance is incomplete."]:[]),...(integrity===0?["Canopy torn; parachute drag lost."]:integrity<1?["Canopy damaged; effective drag area reduced by 50%."]:[]),...(packageId==="E"?["Sky crane capture conditions were not achieved before ground contact."]:[]),"Horizontal contact assumes flat terrain, constant average compression and Coulomb friction; tipping, rebound, peak shock and post-failure motion not resolved.","Provisional impact equipment ratings are fictional; if capacity is exceeded, residual speed is reported but post-bottoming force is unknown. Terrain, true peak opening/impact shock and crew injury risk are not validated. Failure transient is an instantaneous pre-failure load estimate, not an integrated impulse. Inflation and failure thresholds are fictional classroom assumptions.","A load target is not a survival guarantee.",...(surface==="hypothetical"?["Surface is hypothetical."]:[]),...(p.crush===null?["Unprotected touchdown assumes 0.10 m effective deformation; required stopping load is an estimate, not rated impact protection."]:[])]};
 }
