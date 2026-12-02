@@ -9,7 +9,7 @@ for(const [id,[start,duration,angle]] of Object.entries(referenceBurns)){
  const r=simulate({packageId:id,g:moonG,burns:[{start,duration,angle,throttle:1}],airbagAt:1000,craneAt:15});
  refCheck(r.y===0&&r.fuel>=80,id+" touchdown and reserve");
  refCheck(r.horizontalSpeed<.01&&r.verticalSpeed<1.01,id+" low approach speeds");
- if(id==="B")refCheck(r.assessedG===null&&r.protection.targetStroke>0,"B unresolved");
+ if(id==="B")refCheck(Number.isFinite(r.assessedG)&&r.capsuleEstimate.stroke===.10&&r.protection.targetStroke>0,"B estimated required load");
  else refCheck(r.assessedG<=4&&!r.hardware?.failed&&!r.contact?.failed,id+" load and capacity");
  if(id==="E")refCheck(r.crane?.cleared&&r.crane?.released,"integrated crane");
  console.log({id,status:r.status,fuel:r.fuel,load:r.assessedG,requiredStroke:r.protection?.targetStroke});
