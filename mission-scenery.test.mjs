@@ -1,0 +1,11 @@
+import {drawLandscape,drawLander,drawTouchdown,drawCraneCloseup,impactAppearance} from "./mission-scenery.mjs";
+import {WORLDS,EARTH} from "./mission-worlds.mjs";
+const gradient={addColorStop(){}},ctx=new Proxy({canvas:{width:800,height:420},createLinearGradient:()=>gradient},{get:(o,k)=>o[k]??(()=>{})});
+for(const w of [EARTH,...WORLDS])drawLandscape(ctx,800,420,w.name,{x:0,y:2000},"A",null);
+for(const id of ["A","B","C","D","E","F"])for(const state of ["stowed","inflating","damaged","torn"])drawLander(ctx,400,200,id,{chute:state!=="stowed",chuteState:state,inflation:.5,integrity:.5,bagInflation:.5,thrust:50000,angle:90});
+const bag={packageId:"C",y:0,verticalSpeed:3,horizontalSpeed:0,hardware:{failed:false,compression:.5,stroke:1.5,reboundHeight:.17}};
+if(impactAppearance(bag)!=="airbag"||impactAppearance({...bag,horizontalSpeed:50})!=="wreck")throw Error("airbag appearance");
+for(const p of [0,.35,.75,1])drawTouchdown(ctx,400,370,bag,p);
+for(const phase of ["lowering","departure"])drawCraneCloseup(ctx,800,420,{phase,x:0,y:phase==="lowering"?5:0,stageX:10,stageY:10,thrust:10000,tension:5000},{});
+for(const r of [{packageId:"A",y:0,verticalSpeed:80},{packageId:"D",y:0,verticalSpeed:15},{packageId:"F",y:0,verticalSpeed:2,averageCrewG:2}])drawTouchdown(ctx,400,370,r,1);
+console.log("24 landscapes, 24 equipment states, 2 crane phases and 7 touchdown drawing calls passed");
