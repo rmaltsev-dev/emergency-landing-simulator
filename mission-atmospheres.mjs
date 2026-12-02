@@ -144,3 +144,12 @@ export const SOURCE_AUDIT=Object.freeze({
  "K2-18 b":"NASA Webb methane and CO2 observations; ocean interpretation hypothetical, no confirmed accessible solid surface."
 });
 for(const [world,note] of Object.entries(SOURCE_AUDIT))ENVIRONMENT_EVIDENCE[world].auditNote=note;
+
+ // Fixed classroom radiative boundary conditions for terminal descent.
+ // Effective radiation bath, NOT measured air temperature; site/illumination assumptions.
+ const RADIATIVE_CASES=Object.freeze({Earth:288,Mars:210,Titan:94,Venus:737,Pluto:40,Moon:250,Mercury:440,Io:110,Europa:100,Ganymede:110,"TRAPPIST-1 b":490,"TRAPPIST-1 c":369,"TRAPPIST-1 d":280,"TRAPPIST-1 e":250,"TRAPPIST-1 f":220,"TRAPPIST-1 g":200,"TRAPPIST-1 h":175,"Kepler-10 b":1800,"55 Cancri e":1800,"LHS 1140 b":250});
+ export function landingBoundary(world,g,mode="preset",atmosphere=null){
+  const radiativeK=RADIATIVE_CASES[world];if(!Number.isFinite(radiativeK))return null;
+  const profile=atmosphere??referenceProfile(world,g)??researchScenario(world,"thin",g);
+  return {profile,radiativeK,pressurePa:profile?.pressurePa??ENVIRONMENT_EVIDENCE[world]?.pressurePa??0,airTempK:profile?.tempK??null,basis:"Fixed classroom effective radiative temperature; assumed site and illumination, not measured local air temperature. No-drag controls retain reference thermal and pressure exposure.",mode};
+ }
