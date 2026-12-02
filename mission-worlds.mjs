@@ -7,7 +7,7 @@ export const WORLDS = [
     "massEarth": 0.0022,
     "radiusEarth": 0.187,
     "surface": "solid",
-    "atmosphere": "vacuum approximation",
+    "atmosphere": "extremely thin nitrogen atmosphere",
     "g": 0.6171752123309218
   },
   {
