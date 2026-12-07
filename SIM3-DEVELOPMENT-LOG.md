@@ -61,3 +61,9 @@ For each subsequent preview, record source commit, changes, test evidence, known
 ### Classroom beta UI refinement
 - Hide native number-input spinner arrows on altitude selectors; retain direct typing and explicit minus/plus buttons. CSS-only change, no physics changes.
 - Source commit `3a616047140e45e2140a0278cbef9825cef8baba`. Student URL unchanged. Live browser verification pending.
+
+### Classroom beta — persistent lander detail
+- Teacher requested permanent close-up rather than transient trajectory overlay; praised existing graphs.
+- Separate synchronized canvas shows lander equipment and velocity throughout descent, switches to 150 m approach scale and retains touchdown rendering. Removed overlapping inset. Existing replay speeds, graphs and physics unchanged.
+- Altitude fields changed to text with decimal keyboard hint, retaining explicit +/- buttons and mission-time validation to eliminate native hover spinners.
+- Source commit `c1b14062f073227c50314b9b1c5ab91a735c994a`. Live browser verification pending, including narrow screens, touchdown rendering and numeric entry.
