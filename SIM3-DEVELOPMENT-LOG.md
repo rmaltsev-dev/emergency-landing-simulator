@@ -73,3 +73,5 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Added measured/modelled touchdown load comparison against existing 4 g and 8 g thresholds. No suggested touchdown speed or burn plan added, per teacher direction.
 - Suppressed duplicate impact banner in detail canvas to preserve telemetry readability; main canvas retains outcome banner.
 - Source commit `82f94b45084e621ef7b4de248775b56931a638a6`. No physics changes. Live browser and systematic landing validation remain pending; student URL unchanged.
+
+- Classroom results panel now independently scrolls vertically, with maximum height 720 px or 75% of viewport height, whichever is smaller; keyboard focus supported. Graphs and physics unchanged. Commit `3ab019fcfff143fedb0e7a9c617362b0180c2619`. Browser verification pending.
