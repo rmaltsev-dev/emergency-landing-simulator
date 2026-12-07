@@ -57,3 +57,7 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Student URL: https://rmaltsev-dev.github.io/emergency-landing-simulator/sim3-classroom.html
 - Monday priorities: verify live deployment, reproduce successful Earth and assigned-destination landing plans, document equipment limitations, check history and exports, and fix only classroom-blocking bugs. Keep teacher solutions separate from public student-facing materials.
 - Classroom beta is not a claim of completed physics validation. Earlier previews preserved.
+
+### Classroom beta UI refinement
+- Hide native number-input spinner arrows on altitude selectors; retain direct typing and explicit minus/plus buttons. CSS-only change, no physics changes.
+- Source commit `3a616047140e45e2140a0278cbef9825cef8baba`. Student URL unchanged. Live browser verification pending.
