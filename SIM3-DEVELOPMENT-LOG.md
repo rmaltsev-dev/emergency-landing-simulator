@@ -67,3 +67,9 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Separate synchronized canvas shows lander equipment and velocity throughout descent, switches to 150 m approach scale and retains touchdown rendering. Removed overlapping inset. Existing replay speeds, graphs and physics unchanged.
 - Altitude fields changed to text with decimal keyboard hint, retaining explicit +/- buttons and mission-time validation to eliminate native hover spinners.
 - Source commit `c1b14062f073227c50314b9b1c5ab91a735c994a`. Live browser verification pending, including narrow screens, touchdown rendering and numeric entry.
+
+### Classroom release — final results presentation
+- Added default vertical velocity versus time graph with shared event markers; retained flight g-load and contact-stage graphs.
+- Added measured/modelled touchdown load comparison against existing 4 g and 8 g thresholds. No suggested touchdown speed or burn plan added, per teacher direction.
+- Suppressed duplicate impact banner in detail canvas to preserve telemetry readability; main canvas retains outcome banner.
+- Source commit `82f94b45084e621ef7b4de248775b56931a638a6`. No physics changes. Live browser and systematic landing validation remain pending; student URL unchanged.
