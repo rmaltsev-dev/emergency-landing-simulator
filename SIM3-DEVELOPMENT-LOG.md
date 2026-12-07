@@ -49,3 +49,11 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Clear both select elements before populating; explicitly populate A–F from existing package definitions. Default to Earth (index 0) and package A.
 - Source checkpoint: `c66350a533f6d13e53c9ab4ad7b3b7aabd6dda0c`.
 - Pending live browser verification: fresh load Earth, exactly six unique package options, select B and F and verify parachute commands. Earlier previews unchanged.
+
+## 2026-12-07 — Classroom beta release
+
+- Teacher authorized publication ahead of Tuesday classroom use. Informal beta feedback: 2 of 10 testers landed successfully; one advanced student remained engaged despite unsuccessful landing. Attempt counts, destinations and success criteria not documented.
+- Created `sim3-classroom.html` from Preview 30 with classroom beta labeling only; source commit `810f2c8a71fb8487f45a2e3341d31a88a3ada546`.
+- Student URL: https://rmaltsev-dev.github.io/emergency-landing-simulator/sim3-classroom.html
+- Monday priorities: verify live deployment, reproduce successful Earth and assigned-destination landing plans, document equipment limitations, check history and exports, and fix only classroom-blocking bugs. Keep teacher solutions separate from public student-facing materials.
+- Classroom beta is not a claim of completed physics validation. Earlier previews preserved.
