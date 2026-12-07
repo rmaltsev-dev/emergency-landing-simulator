@@ -75,3 +75,6 @@ For each subsequent preview, record source commit, changes, test evidence, known
 - Source commit `82f94b45084e621ef7b4de248775b56931a638a6`. No physics changes. Live browser and systematic landing validation remain pending; student URL unchanged.
 
 - Classroom results panel now independently scrolls vertically, with maximum height 720 px or 75% of viewport height, whichever is smaller; keyboard focus supported. Graphs and physics unchanged. Commit `3ab019fcfff143fedb0e7a9c617362b0180c2619`. Browser verification pending.
+
+- Detailed Mission Analysis graph now has horizontal scrolling and duration-dependent canvas width (commit `57014f149986df4a62e30d63fdf2ee0ff3ec6f85`).
+- Moved Mission Analysis directly below landing controls, expanded by default; flight crew load also open by default, other outcome sections independently collapsible. Removed outer vertical scroll limit to avoid nested scrolling. Commit `8680d576e1f5ebe57be8ef3682f25e06fe84872e`. Physics unchanged; browser verification pending.
